@@ -37,6 +37,8 @@ CREATE TABLE usuarios (
 -- ------------------------------------------------------------
 -- TABELA 2: pacientes
 -- CPF único e validado também pela aplicação (dígitos verificadores).
+-- A coluna senha guarda o HASH scrypt do acesso ao portal do paciente;
+-- NULL significa que o paciente ainda não tem acesso liberado.
 -- ------------------------------------------------------------
 CREATE TABLE pacientes (
     id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -46,6 +48,7 @@ CREATE TABLE pacientes (
     telefone        VARCHAR(20)  NULL,
     email           VARCHAR(100) NULL,
     endereco        VARCHAR(150) NULL,
+    senha           VARCHAR(255) NULL,
     criado_em       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_paciente_nome (nome)

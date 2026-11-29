@@ -1,0 +1,10 @@
+<article class="site-dentista">
+  <span class="avatar avatar-xl <%= corAvatar(dentista.id) %>"><%= iniciais(dentista.nome) %></span>
+  <h3><%= dentista.nome %></h3>
+  <span class="site-dentista-especialidade"><%= dentista.especialidade || 'Clínica geral' %></span>
+  <span class="site-dentista-cro"><%= dentista.cro %></span>
+  <a class="site-dentista-link" href="/agendar?dentista=<%= dentista.id %>">
+    Agendar com este profissional
+    <svg class="icone"><use href="#i-arrow-right"></use></svg>
+  </a>
+</article>

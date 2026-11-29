@@ -2,7 +2,8 @@
 
 Sistema de gestão para clínica odontológica desenvolvido para o projeto final de
 **Redes II**. Aplicação **Node.js + MySQL**, interface server-rendered com EJS,
-pensada para a rotina de recepção, dentistas e financeiro.
+pensada para a rotina de recepção, dentistas e financeiro — com **site público**
+e **portal do paciente** integrados.
 
 > Projeto acadêmico. Os dados de demonstração são fictícios.
 >
@@ -36,6 +37,12 @@ pensada para a rotina de recepção, dentistas e financeiro.
   status.
 - **Relatórios** por período, receita por procedimento e por dentista, status,
   ticket médio e **exportação CSV**.
+- **Site público** com apresentação da clínica, serviços e valores, equipe,
+  contato e **solicitação de agendamento online** (paciente novo ou já cadastrado,
+  com validação de CPF e checagem de conflito de horário).
+- **Portal do paciente** com login por CPF e senha, próximas consultas, histórico,
+  detalhes do atendimento, **novo agendamento**, **cancelamento** e atualização
+  dos dados de contato/senha. A recepção libera, redefine ou remove o acesso.
 - **Usuários** (somente admin) com perfis `admin`, `recepcao`, `dentista` e
   `financeiro`, ativação/desativação e troca de senha no próprio perfil.
 - **UX**: layout responsivo, sidebar, animações discretas, contadores, toasts,
@@ -60,30 +67,48 @@ Todos os usuários do seed usam a senha **`senha123`**.
 | `dra.ana` | Dentista | painel, agenda, fichas, relatórios |
 | `financeiro` | Financeiro | painel, procedimentos, relatórios |
 
+### Pacientes de demonstração
+
+Os seis pacientes do seed têm acesso ao portal com a senha **`paciente123`**.
+Para entrar, use o CPF e a senha em **`/portal/login`**.
+
+| Paciente | CPF |
+|---|---|
+| Maria Silva | `123.456.789-09` |
+| João Oliveira | `987.654.321-00` |
+| Ana Costa | `456.789.012-49` |
+| Pedro Santos | `234.567.890-92` |
+| Carla Rodrigues | `770.123.456-08` |
+| Lucas Ferreira | `102.030.405-70` |
+
 ## Estrutura do projeto
 
 ```
 clinica-odontologica-node/
 ├─ src/
 │  ├─ routes/            # auth, painel, pacientes, dentistas, procedimentos,
-│  │                     # consultas, usuarios, relatorios, api
+│  │                     # consultas, usuarios, relatorios, api,
+│  │                     # site (público) e portal (paciente)
 │  ├─ agenda.js          # detecção de conflito de horários
-│  ├─ auth.js            # scrypt, sessão, permissões
+│  ├─ auth.js            # scrypt, sessão, permissões de equipe e paciente
 │  ├─ config.js          # variáveis de ambiente
 │  ├─ db.js              # pool MySQL e helpers
 │  ├─ helpers.js         # validações, máscaras, formatação, paginação
 │  ├─ security.js        # CSRF, rate limit, Helmet, logs, erros
 │  └─ server.js          # bootstrap do Express
-├─ views/                # EJS (partials, auth, painel, cadastros, erros)
+├─ views/                # EJS (partials, auth, painel, cadastros, erros,
+│  │                     # site e portal)
 ├─ public/
 │  ├─ css/               # design system, layout, dashboard, páginas, login,
-│  │                     # responsivo
+│  │                     # responsivo, site público e portal
 │  ├─ js/app.js          # menu, toasts, máscaras, contadores, resumo, diálogo
+│  ├─ js/site.js         # menus do site, senha visível, resumo do agendamento
 │  └─ img/favicon.svg
 ├─ database/
 │  ├─ 00_usuario.sql     # usuário da aplicação
 │  ├─ 01_schema.sql      # banco + 5 tabelas + FKs + índices
 │  ├─ 02_seed.sql        # dados de demonstração (datas relativas a hoje)
+│  ├─ 03_portal.sql      # migração idempotente: coluna pacientes.senha
 │  └─ DER.md             # modelo entidade-relacionamento
 ├─ deploy/
 │  ├─ nginx-clinica.conf # proxy HTTPS 8443
@@ -93,7 +118,7 @@ clinica-odontologica-node/
 │  ├─ IMPLANTACAO-AWS.md  # arquitetura e decisões das 3 VMs
 │  ├─ RELATORIO.md        # relatório do projeto e uso de IA
 │  └─ CHECKLIST-APRESENTACAO.md
-├─ scripts/smoke.mjs     # teste de fumaça (31 verificações)
+├─ scripts/smoke.mjs     # teste de fumaça (59 verificações)
 ├─ .env.example
 └─ package.json
 ```
@@ -123,6 +148,13 @@ mysql --default-character-set=utf8mb4 -u root -p < database/02_seed.sql
 Isso cria o banco `clinica_odontologica`, o usuário `clinica_app` e os dados de
 demonstração. O script `00_usuario.sql` cria o usuário para `10.0.1.%`,
 `localhost` e `127.0.0.1` — troque a senha antes de publicar.
+
+Se o banco já existia antes do portal do paciente, aplique a migração
+idempotente que adiciona a coluna de senha:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p clinica_odontologica < database/03_portal.sql
+```
 
 ### 2. Dependências e configuração
 
@@ -181,8 +213,9 @@ npm run smoke
 ```
 
 O script valida login, CSRF, permissões por perfil, páginas principais, health
-check, CSV, validação de CPF, cadastro/exclusão de paciente, conflito de agenda e
-logout. São **31 verificações**.
+check, CSV, validação de CPF, cadastro/exclusão de paciente, conflito de agenda,
+site público, agendamento pelo site, login e agendamento pelo portal, acesso a
+consulta de outro paciente, cancelamento e logout. São **59 verificações**.
 
 Variáveis opcionais:
 
@@ -194,7 +227,13 @@ SMOKE_URL=http://localhost:3000 SMOKE_USUARIO=admin SMOKE_SENHA=senha123 npm run
 
 | Rota | Método | Quem acessa |
 |---|---|---|
-| `/login`, `/logout` | GET/POST | público / sessão |
+| `/`, `/servicos`, `/equipe` | GET | público |
+| `/agendar`, `/agendar/confirmado` | GET/POST | público |
+| `/portal/login`, `/portal/logout` | GET/POST | público / paciente |
+| `/portal`, `/portal/consultas`, `/portal/consultas/:id` | GET | paciente |
+| `/portal/consultas/:id/cancelar` | POST | paciente |
+| `/portal/agendar`, `/portal/perfil` | GET/POST | paciente |
+| `/login`, `/logout` | GET/POST | público / sessão da equipe |
 | `/painel` | GET | todos autenticados |
 | `/perfil` | GET/POST | todos autenticados |
 | `/pacientes` | GET | todos autenticados |
@@ -214,7 +253,12 @@ SMOKE_URL=http://localhost:3000 SMOKE_USUARIO=admin SMOKE_SENHA=senha123 npm run
 
 - Senhas com **scrypt** (`scrypt$salt$hash`), salt aleatório por usuário.
 - **CSRF** em todos os formulários POST, com token por sessão.
-- **Rate limit** no login (8 tentativas / 15 min por IP).
+- **Rate limit** no login da equipe (8 tentativas / 15 min por IP) e no login do
+  paciente (8 tentativas / 15 min por IP), além de limite de solicitações de
+  agendamento público.
+- Sessões separadas: `req.session.usuarioId` para a equipe e
+  `req.session.pacienteId` para o paciente, com verificação de propriedade em
+  toda consulta do portal.
 - **Helmet** com CSP, `frame-ancestors 'none'`, `nosniff` e HSTS em produção.
 - Sessão `httpOnly`, `sameSite=lax`, `secure` em produção, expiração de 8 h.
 - **Perfis de acesso** verificados no servidor, não apenas no menu.

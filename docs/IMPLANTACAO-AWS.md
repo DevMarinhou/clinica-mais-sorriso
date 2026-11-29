@@ -222,6 +222,11 @@ sudo mysql < /tmp/00_usuario.sql
 sudo mysql < /tmp/02_seed.sql
 ```
 
+> Em um banco anterior ao portal do paciente, aplique também
+> `sudo mysql clinica_odontologica < /tmp/03_portal.sql` (idempotente). Em
+> instalação nova, o schema e o seed já incluem a coluna `pacientes.senha` e a
+> senha `paciente123` dos pacientes de demonstração.
+
 > Antes de rodar `00_usuario.sql`, troque a senha `ClinicaSorriso@2026` por uma
 > senha forte. Use a mesma em `DB_PASSWORD` no `.env` da VM03.
 
@@ -543,7 +548,9 @@ mysql -h 10.0.1.10 -u clinica_app -p --connect-timeout=5
 5. crie um agendamento e tente sobrepor o horário de outro dentista;
 6. confirme uma consulta e veja o status mudar;
 7. exporte o CSV em Relatórios;
-8. saia e entre como `financeiro` para testar a restrição de usuários.
+8. saia e entre como `financeiro` para testar a restrição de usuários;
+9. abra `/servicos`, `/equipe` e solicite um horário em `/agendar`;
+10. abra `/portal/login` e entre com `123.456.789-09` / `paciente123`.
 
 ---
 

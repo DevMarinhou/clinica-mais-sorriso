@@ -19,7 +19,9 @@ na VM03. O acesso externo ocorre exclusivamente por HTTPS na porta **8443**; a
 aplicação e o banco trocam tráfego apenas por IPs privados. O sistema cobre cadastro
 de pacientes, dentistas e procedimentos, agendamento com detecção de conflitos,
 controle de status, relatórios com exportação CSV, autenticação com hash scrypt,
-CSRF, rate limit e permissões por perfil.
+CSRF, rate limit e permissões por perfil. Além da área interna, o sistema inclui um
+**site público** com serviços, equipe e solicitação de agendamento, e um **portal do
+paciente** com login por CPF, histórico, agendamento e cancelamento.
 
 **Palavras-chave:** Node.js, MySQL, Nginx, AWS, HTTPS, redes de computadores.
 
@@ -52,7 +54,8 @@ system próprio, animações discretas e foco em usabilidade.
 ### 1.2 Escopo
 
 Incluído: autenticação, perfis, CRUD de pacientes/dentistas/procedimentos,
-agendamento com conflito, status, relatórios, CSV, health check e implantação.
+agendamento com conflito, status, relatórios, CSV, health check, site público,
+portal do paciente e implantação.
 Fora do escopo: prontuário clínico detalhado, odontograma, faturamento com
 pagamentos, integração com convênios, envio de e-mail/WhatsApp e aplicativo móvel.
 
@@ -150,7 +153,8 @@ Internet
 O banco `clinica_odontologica` tem cinco tabelas:
 
 - `usuarios` — login, hash scrypt, nome, perfil, ativo.
-- `pacientes` — nome, CPF único, nascimento, contato, endereço.
+- `pacientes` — nome, CPF único, nascimento, contato, endereço e hash opcional de
+  acesso ao portal.
 - `dentistas` — nome, CRO único, especialidade, ativo.
 - `procedimentos` — nome, descrição, preço, duração.
 - `consultas` — paciente + dentista + procedimento + data/hora + status.
@@ -175,6 +179,10 @@ em [`database/DER.md`](../database/DER.md).
 - Status restrito ao `ENUM`.
 - Exclusão bloqueada quando há histórico.
 - Dentista inativo não recebe novo agendamento.
+- Acesso do paciente ao portal condicionado a `pacientes.senha`; toda consulta é
+  filtrada pelo `paciente_id` da sessão.
+- Agendamentos do site e do portal entram como `agendada`, com a origem registrada
+  em `observacoes`.
 
 ---
 
@@ -207,6 +215,8 @@ em [`database/DER.md`](../database/DER.md).
 | `routes/consultas.js` | agenda, criação/edição, conflito, status |
 | `routes/usuarios.js` | contas e perfis (admin) |
 | `routes/relatorios.js` | agregados e CSV |
+| `routes/site.js` | site público, serviços, equipe e agendamento |
+| `routes/portal.js` | login, painel, consultas, agendamento e perfil do paciente |
 | `routes/api.js` | `/api/health` |
 
 ### 5.3 Front-end
@@ -219,12 +229,16 @@ responsivas e formulários em seções. O CSS é dividido em:
 - `dashboard.css` — hero, KPIs, agenda, donut, barras.
 - `pages.css` — filtros, agenda, fichas, relatórios, perfil.
 - `login.css` — tela de login e páginas de erro.
+- `publico.css` — marca, botões e animações compartilhadas do site e portal.
+- `site.css` — home, serviços, equipe e formulário público de agendamento.
+- `portal.css` — login, painel, consultas e perfil do paciente.
 - `responsive.css` — breakpoints, movimento reduzido e impressão.
 
 O JavaScript (`public/js/app.js`) não tem dependências e implementa menu lateral,
 menu do usuário, toasts, diálogo de confirmação, máscaras de CPF/telefone, mostrar
 senha, contadores animados, resumo dinâmico do agendamento, filtros com envio
-automático e impressão.
+automático e impressão. O `public/js/site.js` complementa o site e o portal com
+menus móveis, botão de mostrar senha e resumo do agendamento.
 
 ### 5.4 Funcionalidades de destaque
 
@@ -241,6 +255,17 @@ corretamente no Excel.
 próximos atendimentos/pacientes recentes, com contadores animados e gráficos em
 SVG/CSS (sem biblioteca externa).
 
+**Site público.** A home apresenta a clínica, procedimentos e equipe; `/servicos`
+lista preços e durações; `/equipe` mostra os profissionais ativos; `/agendar`
+permite solicitar um horário informando nome, CPF, nascimento e contato. O servidor
+valida CPF, data, horário comercial e conflito antes de criar o paciente (se ainda
+não existir) e a consulta.
+
+**Portal do paciente.** O login usa CPF + senha scrypt. O painel mostra a próxima
+consulta e o resumo do histórico; a listagem separa próximas e histórico; o detalhe
+exibe procedimento, dentista, valor e observações; o paciente pode agendar e
+cancelar consultas futuras. A recepção controla o acesso pela ficha do paciente.
+
 ---
 
 ## 6. Segurança
@@ -250,7 +275,8 @@ SVG/CSS (sem biblioteca externa).
 | Senhas | scrypt com salt aleatório de 16 bytes; hash de 64 bytes |
 | Sessão | cookie `httpOnly`, `sameSite=lax`, `secure` em produção, 8 h |
 | CSRF | token de 32 bytes por sessão em todo POST |
-| Rate limit | 8 tentativas de login por IP a cada 15 min |
+| Rate limit | 8 tentativas de login por IP a cada 15 min (equipe e paciente) e 6 agendamentos públicos por hora |
+| Sessões | `usuarioId` para a equipe e `pacienteId` para o paciente, com verificação de propriedade |
 | Cabeçalhos | Helmet: CSP, `frame-ancestors 'none'`, `nosniff`, HSTS |
 | SQL injection | queries parametrizadas em todas as rotas |
 | XSS | EJS escapa por padrão (`<%= %>`) |
@@ -288,7 +314,7 @@ Arquivos de apoio: [`deploy/nginx-clinica.conf`](../deploy/nginx-clinica.conf) e
 
 ### 8.1 Teste automatizado
 
-O script `scripts/smoke.mjs` sobe uma sessão HTTP real e executa 31 verificações:
+O script `scripts/smoke.mjs` sobe sessões HTTP reais e executa 59 verificações:
 
 - disponibilidade do login e presença de CSRF;
 - bloqueio de POST sem CSRF (403);
@@ -301,13 +327,19 @@ O script `scripts/smoke.mjs` sobe uma sessão HTTP real e executa 31 verificaç�
 - exportação CSV com `Content-Type` correto;
 - página 404 personalizada;
 - CPF inválido recusado (422);
-- cadastro, ficha e exclusão de paciente de teste;
+- cadastro, ficha, liberação/remoção do acesso ao portal e exclusão de paciente;
 - conflito de agenda bloqueado (422);
+- site público: home, serviços, equipe, formulário e login do portal;
+- agendamento público com criação de paciente/consulta e bloqueio de horário
+  repetido;
+- portal: senha incorreta, login, painel, listagem, bloqueio de consulta de outro
+  paciente, perfil, agendamento, detalhe, cancelamento e logout;
 - financeiro recebe 403 em `/usuarios` e `/consultas/nova`, mas acessa
   `/consultas`;
 - logout e proteção do painel após sair.
 
-Resultado da execução local: **31/31 verificações passaram**.
+O teste remove os pacientes e consultas que cria. Resultado da execução local:
+**59/59 verificações passaram**.
 
 ### 8.2 Testes manuais no navegador
 
@@ -321,8 +353,12 @@ Resultado da execução local: **31/31 verificações passaram**.
 - Toasts, diálogo de confirmação, menu do usuário e menu lateral.
 - Console do navegador sem erros de JavaScript.
 - Tabela de pacientes em 1056 px sem quebra de CPF/telefone e sem corte de colunas.
+- Site público em home, serviços, equipe e agendamento, com menus móveis e sem
+  erros no console.
+- Portal do paciente em login, painel, lista, detalhe, agendamento e perfil.
 - Auditoria Lighthouse no painel: **acessibilidade 100**, **boas práticas 100** e
-  **SEO 100**.
+  **SEO 100**. As páginas do site público e do portal do paciente também foram
+  auditadas e ficaram em **100** nas três categorias.
 
 ### 8.3 Testes negativos de infraestrutura (a executar na AWS)
 
@@ -354,16 +390,19 @@ substituta da validação. As principais contribuições foram:
 4. Implementação de validações (CPF, telefone, datas), conflito de agenda,
    relatórios e exportação CSV.
 5. Configuração de segurança (scrypt, CSRF, Helmet, rate limit, perfis).
-6. Criação do teste de fumaça e execução local.
-7. Redação do README, do roteiro de implantação e deste relatório.
+6. Criação do site público e do portal do paciente, com autenticação por CPF,
+   agendamento e cancelamento.
+7. Criação do teste de fumaça e execução local.
+8. Redação do README, do roteiro de implantação e deste relatório.
 
 ### 9.3 O que foi verificado manualmente
 
 - Leitura do PDF de requisitos e conferência item a item.
 - Preservação do schema e das regras do projeto original.
 - Execução real do servidor e do MySQL local.
-- Execução do teste de fumaça (31 verificações).
-- Inspeção visual das telas no navegador, incluindo responsividade e console.
+- Execução do teste de fumaça (59 verificações).
+- Inspeção visual das telas no navegador, incluindo site público, portal do
+  paciente, responsividade e console.
 - Ajustes de layout encontrados na inspeção (truncamento da topbar, semântica da
   última consulta, acessibilidade de botões ícone).
 - Revisão das credenciais e das instruções de implantação.
@@ -413,9 +452,11 @@ substituta da validação. As principais contribuições foram:
 
 O projeto entrega uma aplicação completa de gestão odontológica em Node.js e MySQL,
 com interface moderna, regras de negócio preservadas e implantação compatível com
-os requisitos de Redes II. A separação em três VMs, o uso de IPs privados, o proxy
-reverso com TLS na 8443 e a restrição de portas por Security Groups demonstram, na
-prática, os conceitos de segmentação, NAT de aplicação e segurança de perímetro.
+os requisitos de Redes II. O site público amplia o alcance da clínica e o portal dá
+autonomia ao paciente para consultar o histórico e gerenciar horários. A separação
+em três VMs, o uso de IPs privados, o proxy reverso com TLS na 8443 e a restrição de
+portas por Security Groups demonstram, na prática, os conceitos de segmentação, NAT
+de aplicação e segurança de perímetro.
 
 Como evolução, destacam-se: store de sessões no MySQL, backups automatizados com
 teste de restauração, monitoramento com `uptime`/Grafana, testes de carga e um

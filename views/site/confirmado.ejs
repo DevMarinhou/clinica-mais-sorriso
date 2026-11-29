@@ -1,0 +1,54 @@
+<%- include('partials/header', { titulo, pagina }) %>
+
+<section class="site-secao site-confirmado-secao">
+  <div class="site-container">
+    <div class="site-confirmado anim-revelar">
+      <span class="site-confirmado-icone">
+        <svg class="icone"><use href="#i-check-circle"></use></svg>
+      </span>
+      <span class="site-eyebrow"><span class="site-pulso"></span> Solicitação enviada</span>
+      <h1>Recebemos o seu pedido de agendamento.</h1>
+      <p>
+        A recepção vai conferir a agenda e confirmar o horário por telefone ou
+        e-mail. Se precisar mudar algo, fale com a gente pelo WhatsApp.
+      </p>
+
+      <h2 class="sr-only">Próximos passos</h2>
+      <div class="site-confirmado-passos">
+        <div>
+          <span>1</span>
+          <strong>Confirmação</strong>
+          <small>Entramos em contato com você.</small>
+        </div>
+        <div>
+          <span>2</span>
+          <strong>Lembrete</strong>
+          <small>Enviamos os detalhes do atendimento.</small>
+        </div>
+        <div>
+          <span>3</span>
+          <strong>Consulta</strong>
+          <small>Chegue com 10 minutos de antecedência.</small>
+        </div>
+      </div>
+
+      <div class="site-confirmado-acoes">
+        <a class="btn btn-primario btn-grande" href="/">
+          Voltar ao início
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+        <a class="btn btn-fantasma btn-grande" href="https://wa.me/<%= clinica.whatsapp %>" target="_blank" rel="noopener">
+          <svg class="icone"><use href="#i-phone"></use></svg>
+          Falar no WhatsApp
+        </a>
+      </div>
+
+      <p class="site-confirmado-nota">
+        Já é paciente? <a class="link-suave" href="/portal/login">Acesse o portal</a>
+        para acompanhar suas consultas.
+      </p>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

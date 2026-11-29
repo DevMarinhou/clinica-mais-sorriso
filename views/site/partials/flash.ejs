@@ -1,0 +1,11 @@
+<% if (flash && flash.mensagem) {
+  const tipo = flash.tipo || 'info';
+  const icone = tipo === 'sucesso' ? 'check-circle' : tipo === 'erro' ? 'x-circle' : tipo === 'aviso' ? 'alert' : 'info';
+%>
+<div class="site-container">
+  <div class="alerta alerta-<%= tipo %> site-alerta" role="status" aria-live="polite">
+    <svg class="icone"><use href="#i-<%= icone %>"></use></svg>
+    <span><%= flash.mensagem %></span>
+  </div>
+</div>
+<% } %>

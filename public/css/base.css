@@ -478,7 +478,7 @@ code, pre {
 
 .badge-perigo {
   background: var(--red-100);
-  color: var(--red);
+  color: #b91c1c;
   border-color: rgba(220, 38, 38, 0.12);
 }
 

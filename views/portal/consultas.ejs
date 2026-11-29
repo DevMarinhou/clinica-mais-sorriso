@@ -1,0 +1,90 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<div class="portal-container">
+  <div class="portal-pagina-topo anim-revelar">
+    <div>
+      <a class="voltar-link" href="/portal">
+        <svg class="icone"><use href="#i-arrow-left"></use></svg>
+        Voltar ao painel
+      </a>
+      <span class="portal-sobretitulo">Minhas consultas</span>
+      <h1>Agenda e histórico</h1>
+      <p>Acompanhe os próximos atendimentos e consulte tudo o que já foi realizado.</p>
+    </div>
+    <div class="portal-pagina-acoes">
+      <a class="btn btn-primario" href="/portal/agendar">
+        <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+        Nova consulta
+      </a>
+    </div>
+  </div>
+
+  <nav class="portal-abas anim-revelar" aria-label="Filtrar consultas">
+    <a class="<%= visao === 'proximas' ? 'ativo' : '' %>" href="/portal/consultas?visao=proximas" <%= visao === 'proximas' ? 'aria-current="page"' : '' %>>
+      Próximas
+      <span><%= contadores.proximas %></span>
+    </a>
+    <a class="<%= visao === 'historico' ? 'ativo' : '' %>" href="/portal/consultas?visao=historico" <%= visao === 'historico' ? 'aria-current="page"' : '' %>>
+      Histórico
+      <span><%= contadores.historico %></span>
+    </a>
+    <a class="<%= visao === 'todas' ? 'ativo' : '' %>" href="/portal/consultas?visao=todas" <%= visao === 'todas' ? 'aria-current="page"' : '' %>>
+      Todas
+      <span><%= contadores.todas %></span>
+    </a>
+  </nav>
+
+  <% if (consultas.length) { %>
+    <div class="portal-consultas-lista">
+      <% consultas.forEach((consulta) => { %>
+        <article class="portal-consulta card anim-revelar">
+          <div class="portal-consulta-data">
+            <strong><%= formatarData(consulta.data_hora).slice(0, 5) %></strong>
+            <span><%= formatarData(consulta.data_hora).slice(5) %></span>
+            <small><%= formatarHora(consulta.data_hora) %></small>
+          </div>
+
+          <div class="portal-consulta-corpo">
+            <div class="portal-consulta-topo">
+              <h2><%= consulta.procedimento %></h2>
+              <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+            </div>
+            <p><%= consulta.dentista %><%= consulta.especialidade ? ` · ${consulta.especialidade}` : '' %></p>
+            <div class="portal-consulta-meta">
+              <span><svg class="icone"><use href="#i-clock"></use></svg> <%= consulta.duracao_minutos %> min</span>
+              <span><svg class="icone"><use href="#i-money"></use></svg> <%= formatarMoeda(consulta.preco) %></span>
+              <% if (consulta.observacoes) { %>
+                <span><svg class="icone"><use href="#i-clipboard"></use></svg> Com observações</span>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="portal-consulta-acoes">
+            <a class="btn btn-fantasma btn-pequeno" href="/portal/consultas/<%= consulta.id %>">
+              Ver detalhes
+              <svg class="icone"><use href="#i-arrow-right"></use></svg>
+            </a>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="portal-vazio card anim-revelar">
+      <span class="portal-vazio-icone"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+      <h2>
+        <%= visao === 'proximas' ? 'Nenhuma consulta futura' : visao === 'historico' ? 'Nenhum atendimento no histórico' : 'Nenhuma consulta registrada' %>
+      </h2>
+      <p>
+        <%= visao === 'proximas'
+          ? 'Quando você agendar um novo horário, ele aparece aqui com todos os detalhes.'
+          : 'Seus atendimentos concluídos e cancelados ficam registrados nesta área.' %>
+      </p>
+      <a class="btn btn-primario" href="/portal/agendar">
+        <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+        Agendar consulta
+      </a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,118 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<div class="portal-container">
+  <div class="portal-pagina-topo anim-revelar">
+    <div>
+      <a class="voltar-link" href="/portal/consultas">
+        <svg class="icone"><use href="#i-arrow-left"></use></svg>
+        Voltar para consultas
+      </a>
+      <span class="portal-sobretitulo">Consulta #<%= consulta.id %></span>
+      <h1><%= consulta.procedimento %></h1>
+      <p><%= formatarData(consulta.data_hora) %> às <%= formatarHora(consulta.data_hora) %></p>
+    </div>
+    <div class="portal-pagina-acoes">
+      <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+    </div>
+  </div>
+
+  <div class="portal-consulta-detalhe-grid">
+    <section class="card portal-consulta-detalhe anim-revelar">
+      <div class="portal-detalhe-data">
+        <span class="portal-detalhe-dia"><%= formatarData(consulta.data_hora).slice(0, 5) %></span>
+        <span class="portal-detalhe-mes"><%= formatarData(consulta.data_hora).slice(5) %></span>
+        <strong><%= formatarHora(consulta.data_hora) %></strong>
+      </div>
+
+      <dl class="portal-detalhe-lista">
+        <div>
+          <dt><svg class="icone"><use href="#i-tooth"></use></svg> Procedimento</dt>
+          <dd><%= consulta.procedimento %></dd>
+        </div>
+        <div>
+          <dt><svg class="icone"><use href="#i-user"></use></svg> Dentista</dt>
+          <dd><%= consulta.dentista %><%= consulta.especialidade ? ` · ${consulta.especialidade}` : '' %></dd>
+        </div>
+        <div>
+          <dt><svg class="icone"><use href="#i-clock"></use></svg> Duração estimada</dt>
+          <dd><%= consulta.duracao_minutos %> minutos</dd>
+        </div>
+        <div>
+          <dt><svg class="icone"><use href="#i-money"></use></svg> Valor</dt>
+          <dd><%= formatarMoeda(consulta.preco) %></dd>
+        </div>
+      </dl>
+
+      <% if (consulta.descricao) { %>
+        <div class="portal-detalhe-bloco">
+          <h2>Sobre o procedimento</h2>
+          <p><%= consulta.descricao %></p>
+        </div>
+      <% } %>
+
+      <% if (consulta.observacoes) { %>
+        <div class="portal-detalhe-bloco">
+          <h2>Observações</h2>
+          <p><%= consulta.observacoes %></p>
+        </div>
+      <% } %>
+
+      <% if (consulta.status === 'cancelada') { %>
+        <div class="alerta alerta-aviso">
+          <svg class="icone"><use href="#i-x-circle"></use></svg>
+          <span>Esta consulta foi cancelada. Se precisar, agende um novo horário.</span>
+        </div>
+      <% } %>
+    </section>
+
+    <aside class="portal-consulta-lateral">
+      <div class="card portal-consulta-ajuda anim-revelar">
+        <span class="portal-consulta-ajuda-icone"><svg class="icone"><use href="#i-map"></use></svg></span>
+        <h2>Antes de vir</h2>
+        <ul class="portal-dicas">
+          <li>Chegue com 10 minutos de antecedência.</li>
+          <li>Traga um documento com foto.</li>
+          <li>Avise a recepção se precisar remarcar.</li>
+        </ul>
+        <a class="link-suave" href="https://maps.google.com/?q=<%= encodeURIComponent(clinica.endereco) %>" target="_blank" rel="noopener">
+          Como chegar
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+
+      <% if (podeCancelar) { %>
+        <div class="card portal-consulta-cancelar anim-revelar">
+          <h2>Precisa cancelar?</h2>
+          <p class="texto-suave">Você pode cancelar esta consulta pelo portal. O horário volta a ficar disponível para outros pacientes.</p>
+          <form method="post" action="/portal/consultas/<%= consulta.id %>/cancelar" data-confirm="Cancelar esta consulta? O horário será liberado na agenda da clínica.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-perigo btn-bloco" type="submit">
+              <svg class="icone"><use href="#i-x-circle"></use></svg>
+              Cancelar consulta
+            </button>
+          </form>
+        </div>
+      <% } else if (consulta.status === 'cancelada') { %>
+        <div class="card portal-consulta-cancelar anim-revelar">
+          <h2>Quer remarcar?</h2>
+          <p class="texto-suave">Esta consulta foi cancelada. Escolha um novo horário pelo portal ou fale com a recepção.</p>
+          <a class="btn btn-primario btn-bloco" href="/portal/agendar">
+            <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+            Agendar novo horário
+          </a>
+        </div>
+      <% } else { %>
+        <div class="card portal-consulta-cancelar anim-revelar">
+          <h2>Precisa de outro atendimento?</h2>
+          <p class="texto-suave">Esta consulta já foi concluída. Se precisar de um novo cuidado, é só agendar pelo portal.</p>
+          <a class="btn btn-primario btn-bloco" href="/portal/agendar">
+            <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+            Agendar nova consulta
+          </a>
+        </div>
+      <% } %>
+    </aside>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

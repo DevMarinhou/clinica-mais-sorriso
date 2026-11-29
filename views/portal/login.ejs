@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar no portal · <%= appName %></title>
+  <meta name="description" content="Acesse o portal do paciente da <%= appName %> para ver consultas, histórico e agendar horários.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="portal-body portal-login-body">
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <%- include('../partials/icons') %>
+
+  <main id="conteudo" class="portal-login">
+    <section class="portal-login-marca">
+      <a class="site-marca site-marca-clara" href="/">
+        <span class="site-marca-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+        <span class="site-marca-texto">
+          <strong><%= appName %></strong>
+          <small>Odontologia humanizada</small>
+        </span>
+      </a>
+
+      <div class="portal-login-texto">
+        <span class="site-eyebrow site-eyebrow-escura">Portal do paciente</span>
+        <h1>Seu sorriso, seus horários, tudo em um só lugar.</h1>
+        <p>
+          Acompanhe consultas, veja o histórico de atendimentos e solicite
+          novos horários sem precisar ligar.
+        </p>
+
+        <ul class="portal-login-lista">
+          <li><svg class="icone"><use href="#i-calendar-check"></use></svg> Próximas consultas e lembretes</li>
+          <li><svg class="icone"><use href="#i-clock"></use></svg> Histórico completo de atendimentos</li>
+          <li><svg class="icone"><use href="#i-calendar-plus"></use></svg> Agendamento e cancelamento online</li>
+        </ul>
+      </div>
+
+      <div class="portal-login-rodape">
+        <span><svg class="icone"><use href="#i-map"></use></svg> <%= clinica.endereco %></span>
+        <span><svg class="icone"><use href="#i-phone"></use></svg> <%= clinica.telefone %></span>
+      </div>
+
+      <div class="portal-login-bolha portal-login-bolha-1"></div>
+      <div class="portal-login-bolha portal-login-bolha-2"></div>
+    </section>
+
+    <section class="portal-login-painel">
+      <div class="portal-login-form-wrap anim-revelar">
+        <a class="voltar-link" href="/">
+          <svg class="icone"><use href="#i-arrow-left"></use></svg>
+          Voltar ao site
+        </a>
+
+        <div class="portal-login-cabecalho">
+          <span class="portal-login-cadeado"><svg class="icone"><use href="#i-lock"></use></svg></span>
+          <h2>Entrar no portal</h2>
+          <p>Use o CPF cadastrado na clínica e a senha de acesso.</p>
+        </div>
+
+        <% if (erro) { %>
+          <div class="alerta alerta-erro" role="alert">
+            <svg class="icone"><use href="#i-alert"></use></svg>
+            <span><%= erro %></span>
+          </div>
+        <% } %>
+
+        <% if (aviso) { %>
+          <div class="alerta alerta-info" role="status">
+            <svg class="icone"><use href="#i-info"></use></svg>
+            <span><%= aviso %></span>
+          </div>
+        <% } %>
+
+        <form class="portal-login-form" method="post" action="/portal/login" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label class="campo">
+            <span class="campo-rotulo">CPF</span>
+            <input type="text" name="cpf" value="<%= cpf || '' %>" inputmode="numeric" maxlength="14" data-mask="cpf" required autocomplete="username" placeholder="000.000.000-00" autofocus>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Senha</span>
+            <span class="portal-senha-campo">
+              <input type="password" name="senha" required autocomplete="current-password" placeholder="Sua senha de acesso" data-senha>
+              <button class="portal-senha-botao" type="button" data-ver-senha='input[name="senha"]' aria-label="Mostrar senha">
+                <svg class="icone"><use href="#i-eye"></use></svg>
+              </button>
+            </span>
+          </label>
+
+          <button class="btn btn-primario btn-bloco btn-grande" type="submit">
+            Entrar
+            <svg class="icone"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        <% if (showDemoCredentials) { %>
+          <div class="portal-login-demo">
+            <strong>Acesso de demonstração</strong>
+            <span>CPF <code>123.456.789-09</code> · senha <code>paciente123</code></span>
+          </div>
+        <% } %>
+
+        <p class="portal-login-ajuda">
+          Ainda não tem senha? Fale com a recepção:
+          <a href="https://wa.me/<%= clinica.whatsapp %>" target="_blank" rel="noopener"><%= clinica.telefone %></a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/site.js" defer></script>
+</body>
+</html>

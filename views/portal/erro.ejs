@@ -1,0 +1,15 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<div class="portal-container">
+  <div class="portal-vazio card anim-revelar portal-erro">
+    <span class="portal-vazio-icone portal-vazio-icone-aviso"><svg class="icone"><use href="#i-alert"></use></svg></span>
+    <h1><%= titulo %></h1>
+    <p><%= mensagem %></p>
+    <div class="portal-erro-acoes">
+      <a class="btn btn-primario" href="/portal">Ir para o painel</a>
+      <a class="btn btn-fantasma" href="/portal/consultas">Ver minhas consultas</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

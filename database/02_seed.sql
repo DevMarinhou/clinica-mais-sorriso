@@ -4,6 +4,7 @@
 --   mysql -u root -p < 02_seed.sql
 --
 -- Todos os usuários usam a senha: senha123
+-- Todos os pacientes de demonstração usam a senha do portal: paciente123
 -- (hashes scrypt gerados pela aplicação Node.js)
 --
 -- As datas são relativas a NOW()/CURDATE() para que o painel
@@ -41,6 +42,17 @@ INSERT INTO pacientes (nome, cpf, data_nascimento, telefone, email, endereco, cr
 ('Pedro Santos',    '234.567.890-92', '1978-07-15', '(11) 95555-4040', 'pedro.santos@email.com',    'Rua do Sol, 321 - São Paulo/SP',         DATE_SUB(NOW(), INTERVAL 40 DAY)),
 ('Carla Rodrigues', '770.123.456-08', '1995-01-08', '(11) 94444-5050', 'carla.rodrigues@email.com', 'Avenida Paulista, 1000 - São Paulo/SP',  DATE_SUB(NOW(), INTERVAL 12 DAY)),
 ('Lucas Ferreira',  '102.030.405-70', '2010-09-20', '(11) 93333-6060', 'lucas.ferreira@email.com',  'Rua Verde, 55 - São Paulo/SP',           DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+-- ------------------------------------------------------------
+-- ACESSO AO PORTAL DO PACIENTE (senha: paciente123)
+-- Em produção, redefina pelo cadastro do paciente antes de entregar.
+-- ------------------------------------------------------------
+UPDATE pacientes SET senha = 'scrypt$e677b7ad94c9d3eead4f1738e35c096c$3d29173538b1f87af8d7b1758a8264cf882da0e886babeff869b1a5c532ea11bd886efaebfbeefa7a4ab66d7e87d1823b6c066e1af56d1de04912082fd0fb60e' WHERE cpf = '123.456.789-09';
+UPDATE pacientes SET senha = 'scrypt$21f20342c2aca8cffdcc4c3a40ef929f$d7c1b555416c546f9e6447d972d7deaa73e99de1bf9eb8699c9be2200084bb36f10f5400bf67e3d3c298fb48221a464ad11e2f79343bcaf8529247281363ac39' WHERE cpf = '987.654.321-00';
+UPDATE pacientes SET senha = 'scrypt$a143f443845d65e3f908d6cf5cff0e33$7350edd2320762cee2c956bc14fb01d80876ed1e2d71f1460a61338392672c5e6f17c2a7f48d408d11ebe33cdf9f5378b2508a33ca8692bf5ee3e604a36155eb' WHERE cpf = '456.789.012-49';
+UPDATE pacientes SET senha = 'scrypt$340645a4fca1f0bd698f756c2a153983$e8c9427269e537c065d083fad1575938e12ec0496ec10ed8589311d28f2a3f9d65c36e4af428c3eb4b18414b0a025d54219dc06d67cb79b82f7ca4a1e59020a4' WHERE cpf = '234.567.890-92';
+UPDATE pacientes SET senha = 'scrypt$9f7bd7798f9ebf3a47cec91fe5481f7a$e72e5d0a732df827efd3e326a858ad2b1ab28aed0be44ab82858d7ff0dd8ec7f2f85c55b4a17d78b2b9879f5fa31942b82b345dcaf65c22bc98b44ee6a641965' WHERE cpf = '770.123.456-08';
+UPDATE pacientes SET senha = 'scrypt$af3d7ec1b4f2745f7aa2ac82389bea67$c81a3776d75201729f797f6fb869b7e97a260a6a644ea2ad103b43873c6df0d9ea50df7e7d59c02b59d4748cb189a3a50dd25c6a5a21b483435580679084511c' WHERE cpf = '102.030.405-70';
 
 -- ------------------------------------------------------------
 -- DENTISTAS (5)

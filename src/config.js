@@ -27,6 +27,13 @@ const config = {
   cookieSecure: bool(process.env.COOKIE_SECURE, false),
   trustProxy: bool(process.env.TRUST_PROXY, true),
   timezone: process.env.TZ || 'America/Araguaina',
+  clinica: {
+    telefone: process.env.CLINIC_PHONE || '(11) 4002-8922',
+    whatsapp: process.env.CLINIC_WHATSAPP || '5511940028922',
+    email: process.env.CLINIC_EMAIL || 'contato@clinicasorriso.com',
+    endereco: process.env.CLINIC_ADDRESS || 'Av. Paulista, 1000 — Bela Vista, São Paulo/SP',
+    horario: process.env.CLINIC_HOURS || 'Segunda a sábado, das 8h às 18h'
+  },
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
     port: num(process.env.DB_PORT, 3306),

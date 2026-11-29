@@ -2,7 +2,7 @@
 
 const express = require('express');
 const db = require('../db');
-const { exigirLogin, exigirPerfil } = require('../auth');
+const { exigirLogin, exigirPerfil, hashSenha } = require('../auth');
 const {
   normalizarTexto,
   somenteDigitos,
@@ -21,6 +21,22 @@ const podeEditar = exigirPerfil('admin', 'recepcao');
 function obterId(req) {
   const id = Number(req.params.id);
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function validarSenhaPortal(body) {
+  const senha = String(body.senha_portal || '');
+  const confirmacao = String(body.senha_portal_confirma || '');
+  const erros = {};
+
+  if (senha) {
+    if (senha.length < 6 || senha.length > 72) {
+      erros.senha_portal = 'A senha do portal deve ter entre 6 e 72 caracteres.';
+    } else if (senha !== confirmacao) {
+      erros.senha_portal_confirma = 'As senhas não conferem.';
+    }
+  }
+
+  return { senha, erros };
 }
 
 function naoEncontrado(res) {
@@ -88,6 +104,8 @@ router.get('/novo', podeEditar, (req, res) => {
 
 router.post('/', podeEditar, asyncHandler(async (req, res) => {
   const { valores, erros } = validarPaciente(req.body);
+  const portal = validarSenhaPortal(req.body);
+  Object.assign(erros, portal.erros);
 
   if (Object.keys(erros).length) {
     return res.status(422).render('pacientes/form', {
@@ -103,15 +121,16 @@ router.post('/', podeEditar, asyncHandler(async (req, res) => {
 
   try {
     const resultado = await db.run(`
-      INSERT INTO pacientes (nome, cpf, data_nascimento, telefone, email, endereco)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO pacientes (nome, cpf, data_nascimento, telefone, email, endereco, senha)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `, [
       valores.nome,
       valores.cpf,
       valores.data_nascimento,
       valores.telefone || null,
       valores.email || null,
-      valores.endereco || null
+      valores.endereco || null,
+      portal.senha ? hashSenha(portal.senha) : null
     ]);
 
     req.session.flash = { tipo: 'sucesso', mensagem: 'Paciente cadastrado com sucesso.' };
@@ -203,6 +222,8 @@ router.post('/:id', podeEditar, asyncHandler(async (req, res) => {
   if (!paciente) return naoEncontrado(res);
 
   const { valores, erros } = validarPaciente(req.body);
+  const portal = validarSenhaPortal(req.body);
+  Object.assign(erros, portal.erros);
 
   if (Object.keys(erros).length) {
     return res.status(422).render('pacientes/form', {
@@ -219,7 +240,8 @@ router.post('/:id', podeEditar, asyncHandler(async (req, res) => {
   try {
     await db.run(`
       UPDATE pacientes
-         SET nome = ?, cpf = ?, data_nascimento = ?, telefone = ?, email = ?, endereco = ?
+         SET nome = ?, cpf = ?, data_nascimento = ?, telefone = ?, email = ?, endereco = ?,
+             senha = COALESCE(?, senha)
        WHERE id = ?
     `, [
       valores.nome,
@@ -228,10 +250,16 @@ router.post('/:id', podeEditar, asyncHandler(async (req, res) => {
       valores.telefone || null,
       valores.email || null,
       valores.endereco || null,
+      portal.senha ? hashSenha(portal.senha) : null,
       id
     ]);
 
-    req.session.flash = { tipo: 'sucesso', mensagem: 'Paciente atualizado com sucesso.' };
+    req.session.flash = {
+      tipo: 'sucesso',
+      mensagem: portal.senha
+        ? 'Paciente atualizado e senha do portal redefinida.'
+        : 'Paciente atualizado com sucesso.'
+    };
     return res.redirect(`/pacientes/${id}`);
   } catch (erro) {
     if (erro.code === 'ER_DUP_ENTRY') {
@@ -248,6 +276,38 @@ router.post('/:id', podeEditar, asyncHandler(async (req, res) => {
     }
     throw erro;
   }
+}));
+
+router.post('/:id/portal', podeEditar, asyncHandler(async (req, res) => {
+  const id = obterId(req);
+  if (!id) return naoEncontrado(res);
+
+  const paciente = await db.queryOne('SELECT id, nome FROM pacientes WHERE id = ? LIMIT 1', [id]);
+  if (!paciente) return naoEncontrado(res);
+
+  if (req.body.acao === 'remover') {
+    await db.run('UPDATE pacientes SET senha = NULL WHERE id = ?', [id]);
+    req.session.flash = {
+      tipo: 'sucesso',
+      mensagem: `Acesso ao portal de ${paciente.nome} removido.`
+    };
+    return res.redirect(`/pacientes/${id}`);
+  }
+
+  const { senha, erros } = validarSenhaPortal(req.body);
+  if (!senha) erros.senha_portal = 'Informe a nova senha do portal.';
+
+  if (Object.keys(erros).length) {
+    req.session.flash = { tipo: 'erro', mensagem: Object.values(erros)[0] };
+    return res.redirect(`/pacientes/${id}#portal`);
+  }
+
+  await db.run('UPDATE pacientes SET senha = ? WHERE id = ?', [hashSenha(senha), id]);
+  req.session.flash = {
+    tipo: 'sucesso',
+    mensagem: `Senha do portal de ${paciente.nome} atualizada.`
+  };
+  return res.redirect(`/pacientes/${id}`);
 }));
 
 router.post('/:id/excluir', podeEditar, asyncHandler(async (req, res) => {

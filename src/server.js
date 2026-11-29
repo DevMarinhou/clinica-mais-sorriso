@@ -7,7 +7,7 @@ const session = require('express-session');
 const config = require('./config');
 const db = require('./db');
 const helpers = require('./helpers');
-const { carregarUsuario } = require('./auth');
+const { carregarUsuario, carregarPaciente } = require('./auth');
 const {
   csrfProtection,
   logRequisicao,
@@ -28,7 +28,8 @@ app.set('views', path.join(__dirname, '..', 'views'));
 Object.assign(app.locals, helpers, {
   appName: config.appName,
   appUrl: config.appUrl,
-  showDemoCredentials: config.showDemoCredentials
+  showDemoCredentials: config.showDemoCredentials,
+  clinica: config.clinica
 });
 
 app.use(helmetMiddleware());
@@ -61,6 +62,7 @@ app.use((req, res, next) => {
   res.locals.anoAtual = new Date().getFullYear();
   res.locals.rotaAtual = req.path;
   res.locals.usuario = null;
+  res.locals.paciente = null;
   res.locals.flash = req.session.flash || null;
   delete req.session.flash;
   res.set('Cache-Control', 'no-store');
@@ -68,8 +70,11 @@ app.use((req, res, next) => {
 });
 
 app.use(carregarUsuario);
+app.use(carregarPaciente);
 app.use(logRequisicao);
 
+app.use('/', require('./routes/site'));
+app.use('/portal', require('./routes/portal'));
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/painel'));
 app.use('/pacientes', require('./routes/pacientes'));

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo ? `${titulo} · ${appName}` : appName %></title>
+  <meta name="description" content="Portal do paciente da <%= appName %>: consulte horários, histórico de atendimentos e agende ou cancele consultas.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/portal.css">
+</head>
+<body class="portal-body">
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <%- include('../../partials/icons') %>
+
+  <header class="portal-topo">
+    <div class="portal-container portal-topo-inner">
+      <a class="site-marca site-marca-portal" href="/">
+        <span class="site-marca-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+        <span class="site-marca-texto">
+          <strong><%= appName %></strong>
+          <small>Portal do paciente</small>
+        </span>
+      </a>
+
+      <button class="portal-menu-botao" type="button" data-menu-portal aria-expanded="false" aria-controls="menu-portal" aria-label="Abrir menu do portal">
+        <svg class="icone"><use href="#i-menu"></use></svg>
+      </button>
+
+      <nav class="portal-nav" id="menu-portal" aria-label="Menu do portal">
+        <a class="<%= ativo === 'painel' ? 'ativo' : '' %>" href="/portal" <%= ativo === 'painel' ? 'aria-current="page"' : '' %>>
+          <svg class="icone"><use href="#i-painel"></use></svg>
+          Meu painel
+        </a>
+        <a class="<%= ativo === 'consultas' ? 'ativo' : '' %>" href="/portal/consultas" <%= ativo === 'consultas' ? 'aria-current="page"' : '' %>>
+          <svg class="icone"><use href="#i-calendar"></use></svg>
+          Consultas
+        </a>
+        <a class="<%= ativo === 'agendar' ? 'ativo' : '' %>" href="/portal/agendar" <%= ativo === 'agendar' ? 'aria-current="page"' : '' %>>
+          <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+          Agendar
+        </a>
+        <a class="<%= ativo === 'perfil' ? 'ativo' : '' %>" href="/portal/perfil" <%= ativo === 'perfil' ? 'aria-current="page"' : '' %>>
+          <svg class="icone"><use href="#i-user"></use></svg>
+          Meus dados
+        </a>
+      </nav>
+
+      <div class="portal-usuario">
+        <span class="avatar avatar-sm <%= corAvatar(paciente.id) %>"><%= iniciais(paciente.nome) %></span>
+        <span class="portal-usuario-nome">
+          <strong><%= paciente.nome.split(' ')[0] %></strong>
+          <small>Paciente</small>
+        </span>
+        <form method="post" action="/portal/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn-icone" type="submit" title="Sair do portal" aria-label="Sair do portal">
+            <svg class="icone"><use href="#i-logout"></use></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="portal-main">
+    <%- include('flash') %>

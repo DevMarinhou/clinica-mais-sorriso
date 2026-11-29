@@ -82,6 +82,39 @@
     </div>
   </section>
 
+  <section class="form-secao" id="portal">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-lock"></use></svg></span>
+      <div>
+        <h3>Acesso ao portal do paciente</h3>
+        <p>
+          Com a senha, o paciente acompanha consultas e solicita horários em
+          <strong>/portal</strong>. Preencha apenas para criar ou redefinir o acesso.
+        </p>
+      </div>
+      <% if (modo === 'editar') { %>
+        <span class="badge badge-<%= paciente.senha ? 'sucesso' : 'neutro' %>">
+          <%= paciente.senha ? 'Acesso liberado' : 'Sem acesso' %>
+        </span>
+      <% } %>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo">
+        <span class="campo-rotulo">Nova senha do portal</span>
+        <input class="<%= erros.senha_portal ? 'invalido' : '' %>" type="password" name="senha_portal" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" <%= erros.senha_portal ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.senha_portal) { %><span class="campo-erro"><%= erros.senha_portal %></span><% } %>
+        <span class="campo-dica"><%= modo === 'editar' ? 'Deixe em branco para manter a senha atual.' : 'Opcional. Sem senha, o paciente não acessa o portal.' %></span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Confirmar a nova senha</span>
+        <input class="<%= erros.senha_portal_confirma ? 'invalido' : '' %>" type="password" name="senha_portal_confirma" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Repita a senha" <%= erros.senha_portal_confirma ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.senha_portal_confirma) { %><span class="campo-erro"><%= erros.senha_portal_confirma %></span><% } %>
+      </label>
+    </div>
+  </section>
+
   <div class="form-acoes">
     <a class="btn btn-fantasma" href="<%= modo === 'editar' ? `/pacientes/${paciente.id}` : '/pacientes' %>">Cancelar</a>
     <button class="btn btn-primario" type="submit">

@@ -1,0 +1,148 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<%
+  const hora = new Date().getHours();
+  const saudacao = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  const primeiroNome = paciente.nome.split(' ')[0];
+%>
+
+<div class="portal-container">
+  <div class="portal-pagina-topo anim-revelar">
+    <div>
+      <span class="portal-sobretitulo">Meu painel</span>
+      <h1><%= saudacao %>, <%= primeiroNome %>.</h1>
+      <p>Este é o seu espaço para cuidar do sorriso com tranquilidade.</p>
+    </div>
+    <div class="portal-pagina-acoes">
+      <a class="btn btn-primario" href="/portal/agendar">
+        <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+        Agendar consulta
+      </a>
+    </div>
+  </div>
+
+  <div class="portal-painel-grid">
+    <section class="portal-proxima card anim-revelar">
+      <div class="portal-proxima-topo">
+        <span class="portal-proxima-selo">
+          <svg class="icone"><use href="#i-calendar-check"></use></svg>
+          Próxima consulta
+        </span>
+        <% if (proxima) { %>
+          <span class="badge badge-<%= statusInfo(proxima.status).classe %>"><%= statusInfo(proxima.status).label %></span>
+        <% } %>
+      </div>
+
+      <% if (proxima) { %>
+        <div class="portal-proxima-data">
+          <span class="portal-proxima-dia"><%= formatarData(proxima.data_hora).slice(0, 5) %></span>
+          <span class="portal-proxima-mes"><%= formatarData(proxima.data_hora).slice(5) %></span>
+        </div>
+        <div class="portal-proxima-info">
+          <h2><%= proxima.procedimento %></h2>
+          <p><%= proxima.dentista %><%= proxima.especialidade ? ` · ${proxima.especialidade}` : '' %></p>
+          <div class="portal-proxima-meta">
+            <span><svg class="icone"><use href="#i-clock"></use></svg> <%= formatarHora(proxima.data_hora) %> · <%= proxima.duracao_minutos %> min</span>
+            <span><svg class="icone"><use href="#i-money"></use></svg> <%= formatarMoeda(proxima.preco) %></span>
+          </div>
+        </div>
+        <a class="btn btn-fantasma btn-bloco" href="/portal/consultas/<%= proxima.id %>">
+          Ver detalhes
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+      <% } else { %>
+        <div class="portal-vazio portal-vazio-compacto">
+          <span class="portal-vazio-icone"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+          <h2>Nenhuma consulta futura</h2>
+          <p>Quando você agendar, os detalhes aparecem aqui.</p>
+          <a class="btn btn-primario" href="/portal/agendar">
+            <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+            Escolher um horário
+          </a>
+        </div>
+      <% } %>
+    </section>
+
+    <div class="portal-resumo-grid">
+      <article class="portal-resumo card anim-revelar">
+        <span class="portal-resumo-icone portal-resumo-teal"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+        <strong><%= resumo.proximas %></strong>
+        <span>consultas futuras</span>
+      </article>
+      <article class="portal-resumo card anim-revelar">
+        <span class="portal-resumo-icone portal-resumo-verde"><svg class="icone"><use href="#i-check-circle"></use></svg></span>
+        <strong><%= resumo.concluidas %></strong>
+        <span>atendimentos concluídos</span>
+      </article>
+      <article class="portal-resumo card anim-revelar">
+        <span class="portal-resumo-icone portal-resumo-coral"><svg class="icone"><use href="#i-x-circle"></use></svg></span>
+        <strong><%= resumo.canceladas %></strong>
+        <span>consultas canceladas</span>
+      </article>
+      <article class="portal-resumo card anim-revelar">
+        <span class="portal-resumo-icone portal-resumo-azul"><svg class="icone"><use href="#i-clipboard"></use></svg></span>
+        <strong><%= resumo.total %></strong>
+        <span>registros no histórico</span>
+      </article>
+    </div>
+  </div>
+
+  <section class="portal-atalhos anim-revelar">
+    <a class="portal-atalho" href="/portal/agendar">
+      <span class="portal-atalho-icone"><svg class="icone"><use href="#i-calendar-plus"></use></svg></span>
+      <span><strong>Agendar consulta</strong><small>Escolha procedimento, dentista e horário.</small></span>
+      <svg class="icone portal-atalho-seta"><use href="#i-arrow-right"></use></svg>
+    </a>
+    <a class="portal-atalho" href="/portal/consultas">
+      <span class="portal-atalho-icone"><svg class="icone"><use href="#i-clock"></use></svg></span>
+      <span><strong>Meu histórico</strong><small>Veja todos os atendimentos realizados.</small></span>
+      <svg class="icone portal-atalho-seta"><use href="#i-arrow-right"></use></svg>
+    </a>
+    <a class="portal-atalho" href="/portal/perfil">
+      <span class="portal-atalho-icone"><svg class="icone"><use href="#i-user"></use></svg></span>
+      <span><strong>Meus dados</strong><small>Atualize contato e senha de acesso.</small></span>
+      <svg class="icone portal-atalho-seta"><use href="#i-arrow-right"></use></svg>
+    </a>
+  </section>
+
+  <section class="portal-historico card anim-revelar">
+    <div class="portal-card-topo">
+      <div>
+        <span class="portal-sobretitulo">Atendimentos</span>
+        <h2>Últimos registros</h2>
+      </div>
+      <a class="link-suave" href="/portal/consultas?visao=historico">
+        Ver histórico completo
+        <svg class="icone"><use href="#i-arrow-right"></use></svg>
+      </a>
+    </div>
+
+    <% if (historico.length) { %>
+      <ul class="portal-historico-lista">
+        <% historico.forEach((consulta) => { %>
+          <li>
+            <span class="portal-historico-data">
+              <strong><%= formatarData(consulta.data_hora).slice(0, 5) %></strong>
+              <small><%= formatarHora(consulta.data_hora) %></small>
+            </span>
+            <span class="portal-historico-info">
+              <strong><%= consulta.procedimento %></strong>
+              <small><%= consulta.dentista %></small>
+            </span>
+            <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+            <a class="btn-icone" href="/portal/consultas/<%= consulta.id %>" aria-label="Ver detalhes da consulta de <%= formatarData(consulta.data_hora) %>">
+              <svg class="icone"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="portal-vazio portal-vazio-compacto">
+        <span class="portal-vazio-icone"><svg class="icone"><use href="#i-clock"></use></svg></span>
+        <p>Seus atendimentos aparecerão aqui depois da primeira consulta.</p>
+      </div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

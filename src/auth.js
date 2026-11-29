@@ -2,6 +2,7 @@
 
 const crypto = require('crypto');
 const db = require('./db');
+const { normalizarCpf } = require('./helpers');
 
 function hashSenha(senha) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -39,6 +40,24 @@ async function autenticar(login, senha) {
   };
 }
 
+async function autenticarPaciente(cpf, senha) {
+  const paciente = await db.queryOne(
+    'SELECT id, nome, cpf, email, telefone, senha FROM pacientes WHERE cpf = ? LIMIT 1',
+    [normalizarCpf(cpf)]
+  );
+
+  if (!paciente || !paciente.senha) return null;
+  if (!verificarSenha(senha, paciente.senha)) return null;
+
+  return {
+    id: paciente.id,
+    nome: paciente.nome,
+    cpf: paciente.cpf,
+    email: paciente.email,
+    telefone: paciente.telefone
+  };
+}
+
 async function carregarUsuario(req, res, next) {
   try {
     res.locals.usuario = null;
@@ -63,6 +82,30 @@ async function carregarUsuario(req, res, next) {
   }
 }
 
+async function carregarPaciente(req, res, next) {
+  try {
+    res.locals.paciente = null;
+
+    if (!req.session || !req.session.pacienteId) return next();
+
+    const paciente = await db.queryOne(
+      'SELECT id, nome, cpf, email, telefone FROM pacientes WHERE id = ? LIMIT 1',
+      [req.session.pacienteId]
+    );
+
+    if (!paciente) {
+      delete req.session.pacienteId;
+      return next();
+    }
+
+    req.paciente = paciente;
+    res.locals.paciente = paciente;
+    return next();
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
 function exigirLogin(req, res, next) {
   if (req.usuario) return next();
 
@@ -72,6 +115,17 @@ function exigirLogin(req, res, next) {
 
   req.session.flash = { tipo: 'aviso', mensagem: 'Faça login para acessar o sistema.' };
   return res.redirect('/login');
+}
+
+function exigirLoginPaciente(req, res, next) {
+  if (req.paciente) return next();
+
+  if (req.method === 'GET') {
+    req.session.returnToPortal = req.originalUrl;
+  }
+
+  req.session.flash = { tipo: 'aviso', mensagem: 'Entre com seu CPF e senha para acessar o portal do paciente.' };
+  return res.redirect('/portal/login');
 }
 
 function exigirPerfil(...perfis) {
@@ -105,8 +159,11 @@ module.exports = {
   hashSenha,
   verificarSenha,
   autenticar,
+  autenticarPaciente,
   carregarUsuario,
+  carregarPaciente,
   exigirLogin,
+  exigirLoginPaciente,
   exigirPerfil,
   exigirAdmin,
   regenerarSessao,

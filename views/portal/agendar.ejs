@@ -1,0 +1,119 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<div class="portal-container">
+  <div class="portal-pagina-topo anim-revelar">
+    <div>
+      <a class="voltar-link" href="/portal">
+        <svg class="icone"><use href="#i-arrow-left"></use></svg>
+        Voltar ao painel
+      </a>
+      <span class="portal-sobretitulo">Agendamento</span>
+      <h1>Solicitar nova consulta</h1>
+      <p>Escolha o cuidado e o horário. A recepção confirma a disponibilidade com você.</p>
+    </div>
+  </div>
+
+  <div class="portal-agendar-grid">
+    <form class="card portal-form anim-revelar" method="post" action="/portal/agendar" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <% if (Object.keys(erros).length) { %>
+        <div class="alerta alerta-erro" role="alert">
+          <svg class="icone"><use href="#i-alert"></use></svg>
+          <span>Confira os campos destacados antes de enviar.</span>
+        </div>
+      <% } %>
+
+      <div class="portal-form-paciente">
+        <span class="avatar avatar-md <%= corAvatar(paciente.id) %>"><%= iniciais(paciente.nome) %></span>
+        <div>
+          <strong><%= paciente.nome %></strong>
+          <small>CPF <%= paciente.cpf %></small>
+        </div>
+        <span class="badge badge-sucesso"><svg class="icone"><use href="#i-check"></use></svg> Identificado</span>
+      </div>
+
+      <label class="campo">
+        <span class="campo-rotulo">Procedimento <span class="obrigatorio">*</span></span>
+        <select class="<%= erros.procedimento_id ? 'invalido' : '' %>" name="procedimento_id" required data-agendamento-procedimento <%= erros.procedimento_id ? 'aria-invalid="true"' : '' %>>
+          <option value="">Selecione o cuidado desejado</option>
+          <% listas.procedimentos.forEach((procedimento) => { %>
+            <option
+              value="<%= procedimento.id %>"
+              data-preco="<%= procedimento.preco %>"
+              data-duracao="<%= procedimento.duracao_minutos %>"
+              data-nome="<%= procedimento.nome %>"
+              <%= Number(valores.procedimento_id) === Number(procedimento.id) ? 'selected' : '' %>
+            ><%= procedimento.nome %> — <%= formatarMoeda(procedimento.preco) %> · <%= procedimento.duracao_minutos %> min</option>
+          <% }) %>
+        </select>
+        <% if (erros.procedimento_id) { %><span class="campo-erro"><%= erros.procedimento_id %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Dentista <span class="obrigatorio">*</span></span>
+        <select class="<%= erros.dentista_id ? 'invalido' : '' %>" name="dentista_id" required data-agendamento-dentista <%= erros.dentista_id ? 'aria-invalid="true"' : '' %>>
+          <option value="">Selecione o profissional</option>
+          <% listas.dentistas.forEach((dentista) => { %>
+            <option value="<%= dentista.id %>" <%= Number(valores.dentista_id) === Number(dentista.id) ? 'selected' : '' %>>
+              <%= dentista.nome %><%= dentista.especialidade ? ` — ${dentista.especialidade}` : '' %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (erros.dentista_id) { %><span class="campo-erro"><%= erros.dentista_id %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Data e horário <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.data_hora ? 'invalido' : '' %>" type="datetime-local" name="data_hora" value="<%= valores.data_hora || '' %>" min="<%= hojeISO() %>T08:00" required <%= erros.data_hora ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.data_hora) { %><span class="campo-erro"><%= erros.data_hora %></span><% } %>
+        <span class="campo-dica">Atendemos de segunda a sábado, das 8h às 18h.</span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Observações</span>
+        <textarea class="<%= erros.observacoes ? 'invalido' : '' %>" name="observacoes" rows="3" maxlength="180" placeholder="Conte se sente dor, ansiedade ou tem alguma preferência." <%= erros.observacoes ? 'aria-invalid="true"' : '' %>><%= valores.observacoes || '' %></textarea>
+        <% if (erros.observacoes) { %><span class="campo-erro"><%= erros.observacoes %></span><% } %>
+      </label>
+
+      <div class="portal-form-resumo" data-agendamento-resumo>
+        <div>
+          <strong data-resumo-titulo>Selecione o procedimento</strong>
+          <span data-resumo-detalhe>O resumo aparece aqui.</span>
+        </div>
+        <strong data-resumo-valor>—</strong>
+      </div>
+
+      <div class="portal-form-acoes">
+        <a class="btn btn-fantasma" href="/portal">Cancelar</a>
+        <button class="btn btn-primario btn-grande" type="submit">
+          Enviar solicitação
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+
+      <p class="portal-form-termo">A solicitação entra na agenda como pendente até a confirmação da recepção.</p>
+    </form>
+
+    <aside class="portal-agendar-lateral">
+      <div class="card portal-agendar-dica anim-revelar">
+        <span class="portal-agendar-dica-icone"><svg class="icone"><use href="#i-clock"></use></svg></span>
+        <h2>Como funciona</h2>
+        <ol class="portal-mini-passos">
+          <li><span>1</span> Você escolhe procedimento, dentista e horário.</li>
+          <li><span>2</span> A recepção confere a agenda e confirma.</li>
+          <li><span>3</span> A consulta aparece no seu painel.</li>
+        </ol>
+      </div>
+
+      <div class="card portal-agendar-dica anim-revelar">
+        <span class="portal-agendar-dica-icone"><svg class="icone"><use href="#i-calendar-check"></use></svg></span>
+        <h2>Já tem horário?</h2>
+        <p class="texto-suave">Consulte os detalhes, o endereço e as orientações da sua próxima consulta.</p>
+        <a class="btn btn-fantasma btn-bloco btn-pequeno" href="/portal/consultas">Ver minhas consultas</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

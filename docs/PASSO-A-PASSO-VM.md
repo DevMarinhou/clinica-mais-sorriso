@@ -124,7 +124,7 @@ scp -i "C:\caminho\CAMINHO_DA_CHAVE.pem" clinica-sorriso.tar.gz ubuntu@IP_PUBLIC
 ```powershell
 scp -i "C:\caminho\CAMINHO_DA_CHAVE.pem" `
   database\01_schema.sql database\00_usuario.sql database\02_seed.sql `
-  ubuntu@IP_PUBLICO_VM01:/tmp/
+  database\03_portal.sql ubuntu@IP_PUBLICO_VM01:/tmp/
 ```
 
 ### 2.4 Enviar a configuração do Nginx para a VM02
@@ -223,6 +223,12 @@ sudo mysql < /tmp/01_schema.sql
 sudo mysql < /tmp/00_usuario.sql
 sudo mysql < /tmp/02_seed.sql
 ```
+
+> Em um banco criado antes do portal do paciente, rode também
+> `sudo mysql clinica_odontologica < /tmp/03_portal.sql`. O script é idempotente
+> e adiciona a coluna `pacientes.senha`. Em instalação nova, o `01_schema.sql` já
+> inclui a coluna e o `02_seed.sql` já define a senha `paciente123` dos pacientes
+> de demonstração.
 
 Confira:
 
@@ -553,6 +559,9 @@ curl.exe --max-time 5 http://IP_PUBLICO_VM01:3306/
 6. Confirme uma consulta e veja o status mudar.
 7. Exporte o CSV em **Relatórios**.
 8. Saia e entre como `financeiro` para testar a restrição de usuários.
+9. Abra `/servicos`, `/equipe` e faça uma solicitação em `/agendar`.
+10. Abra `/portal/login` e entre com `123.456.789-09` / `paciente123` para testar
+    o portal do paciente.
 
 > Em produção real, troque a senha do `admin` em **Perfil** e remova os usuários
 > de demonstração que não forem usar.

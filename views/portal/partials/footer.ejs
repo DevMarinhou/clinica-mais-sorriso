@@ -1,0 +1,29 @@
+    </main>
+
+    <footer class="portal-rodape">
+      <div class="portal-container portal-rodape-inner">
+        <span>© <%= anoAtual %> <%= appName %> · Portal do paciente</span>
+        <div class="portal-rodape-links">
+          <a href="/">Site da clínica</a>
+          <a href="/servicos">Serviços</a>
+          <a href="https://wa.me/<%= clinica.whatsapp %>" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </div>
+    </footer>
+
+  <dialog class="dialogo" data-dialogo-confirmar aria-labelledby="dialogo-titulo">
+    <form method="dialog" class="dialogo-form">
+      <span class="dialogo-icone"><svg class="icone"><use href="#i-alert"></use></svg></span>
+      <h2 id="dialogo-titulo" data-dialogo-titulo>Confirmar ação</h2>
+      <p data-dialogo-mensagem>Tem certeza de que deseja continuar?</p>
+      <div class="dialogo-acoes">
+        <button class="btn btn-fantasma" value="cancelar">Cancelar</button>
+        <button class="btn btn-perigo" value="confirmar">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/app.js" defer></script>
+  <script src="/js/site.js" defer></script>
+</body>
+</html>

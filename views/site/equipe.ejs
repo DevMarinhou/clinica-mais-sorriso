@@ -1,0 +1,84 @@
+<%- include('partials/header', { titulo, pagina }) %>
+
+<section class="site-pagina-hero">
+  <div class="site-container site-pagina-hero-inner">
+    <div class="anim-revelar">
+      <span class="site-eyebrow"><span class="site-pulso"></span> Nossa equipe</span>
+      <h1>Especialistas que explicam, escutam e cuidam.</h1>
+      <p>
+        Cada profissional traz uma especialidade e um jeito próprio de acolher.
+        Juntos, eles planejam o tratamento mais confortável para você.
+      </p>
+    </div>
+    <div class="site-pagina-hero-card anim-revelar">
+      <span class="site-pagina-hero-icone"><svg class="icone"><use href="#i-users"></use></svg></span>
+      <strong><%= dentistas.length %> <%= plural(dentistas.length, 'especialista', 'especialistas') %></strong>
+      <p>Uma equipe multidisciplinar para cuidar do sorriso em todas as fases.</p>
+      <a class="btn btn-primario btn-bloco" href="/agendar">
+        Agendar com a equipe
+        <svg class="icone"><use href="#i-arrow-right"></use></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao">
+  <div class="site-container">
+    <h2 class="sr-only">Nossos especialistas</h2>
+    <div class="site-equipe-grid site-equipe-grid-completo">
+      <% dentistas.forEach((dentista, indice) => { %>
+        <%- include('partials/dentista-card', { dentista, indice }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao site-secao-mint">
+  <div class="site-container">
+    <div class="site-secao-topo site-secao-topo-centro">
+      <div>
+        <span class="site-eyebrow site-eyebrow-clara">Nosso jeito de cuidar</span>
+        <h2>Você entende cada passo do tratamento.</h2>
+        <p>Sem pressa e sem termos difíceis: a gente mostra, explica e combina com você.</p>
+      </div>
+    </div>
+
+    <div class="site-valores-grid">
+      <article class="site-valor">
+        <span class="site-valor-icone"><svg class="icone"><use href="#i-heart"></use></svg></span>
+        <h3>Acolhimento</h3>
+        <p>Escuta antes de qualquer procedimento. Ansiedade também é parte do cuidado.</p>
+      </article>
+      <article class="site-valor">
+        <span class="site-valor-icone"><svg class="icone"><use href="#i-shield"></use></svg></span>
+        <h3>Segurança</h3>
+        <p>Protocolos de esterilização e materiais certificados em todos os atendimentos.</p>
+      </article>
+      <article class="site-valor">
+        <span class="site-valor-icone"><svg class="icone"><use href="#i-sparkles"></use></svg></span>
+        <h3>Transparência</h3>
+        <p>Plano de tratamento e orçamento explicados antes de começar.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao site-secao-cta">
+  <div class="site-container">
+    <div class="site-cta">
+      <div>
+        <span class="site-eyebrow site-eyebrow-escura">Primeira consulta</span>
+        <h2>Conheça a equipe pessoalmente.</h2>
+        <p>Agende uma avaliação e converse com o profissional ideal para o seu caso.</p>
+      </div>
+      <div class="site-cta-acoes">
+        <a class="btn btn-branco btn-grande" href="/agendar">
+          Agendar consulta
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

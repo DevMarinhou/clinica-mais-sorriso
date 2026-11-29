@@ -1,0 +1,114 @@
+<%- include('partials/header', { titulo, ativo }) %>
+
+<div class="portal-container">
+  <div class="portal-pagina-topo anim-revelar">
+    <div>
+      <a class="voltar-link" href="/portal">
+        <svg class="icone"><use href="#i-arrow-left"></use></svg>
+        Voltar ao painel
+      </a>
+      <span class="portal-sobretitulo">Meus dados</span>
+      <h1>Perfil e acesso</h1>
+      <p>Mantenha seu contato atualizado e gerencie a senha do portal.</p>
+    </div>
+  </div>
+
+  <% if (Object.keys(erros).length) { %>
+    <div class="alerta alerta-erro anim-revelar" role="alert">
+      <svg class="icone"><use href="#i-alert"></use></svg>
+      <span>Corrija os campos destacados antes de salvar.</span>
+    </div>
+  <% } %>
+
+  <div class="portal-perfil-grid">
+    <section class="card portal-perfil-identidade anim-revelar">
+      <span class="avatar avatar-xl <%= corAvatar(paciente.id) %>"><%= iniciais(paciente.nome) %></span>
+      <h2><%= paciente.nome %></h2>
+      <span class="badge badge-<%= paciente.portal_ativo ? 'sucesso' : 'neutro' %>">
+        <%= paciente.portal_ativo ? 'Portal ativo' : 'Portal inativo' %>
+      </span>
+
+      <dl class="portal-perfil-dados">
+        <div>
+          <dt>CPF</dt>
+          <dd><%= paciente.cpf %></dd>
+        </div>
+        <div>
+          <dt>Nascimento</dt>
+          <dd><%= formatarData(paciente.data_nascimento) %></dd>
+        </div>
+        <div>
+          <dt>Endereço</dt>
+          <dd><%= paciente.endereco || 'Não informado' %></dd>
+        </div>
+      </dl>
+
+      <p class="texto-suave portal-perfil-nota">
+        Para alterar nome, CPF ou data de nascimento, fale com a recepção.
+      </p>
+    </section>
+
+    <div class="portal-perfil-formularios">
+      <form class="card portal-form anim-revelar" method="post" action="/portal/perfil" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="portal-card-topo">
+          <div>
+            <span class="portal-sobretitulo">Contato</span>
+            <h2>Como podemos falar com você</h2>
+          </div>
+          <span class="portal-form-icone"><svg class="icone"><use href="#i-phone"></use></svg></span>
+        </div>
+
+        <div class="portal-form-grid">
+          <label class="campo">
+            <span class="campo-rotulo">Telefone / WhatsApp</span>
+            <input class="<%= erros.telefone ? 'invalido' : '' %>" type="tel" name="telefone" value="<%= valores.telefone || '' %>" inputmode="tel" maxlength="15" data-mask="telefone" autocomplete="tel" placeholder="(11) 98888-1010" <%= erros.telefone ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.telefone) { %><span class="campo-erro"><%= erros.telefone %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">E-mail</span>
+            <input class="<%= erros.email ? 'invalido' : '' %>" type="email" name="email" value="<%= valores.email || '' %>" maxlength="100" autocomplete="email" placeholder="voce@email.com" <%= erros.email ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.email) { %><span class="campo-erro"><%= erros.email %></span><% } %>
+          </label>
+        </div>
+
+        <div class="portal-form-separador">
+          <span><svg class="icone"><use href="#i-lock"></use></svg> Alterar senha</span>
+          <small>Deixe os campos em branco para manter a senha atual.</small>
+        </div>
+
+        <div class="portal-form-grid">
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Senha atual</span>
+            <input class="<%= erros.senha_atual ? 'invalido' : '' %>" type="password" name="senha_atual" autocomplete="current-password" placeholder="Sua senha atual" <%= erros.senha_atual ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.senha_atual) { %><span class="campo-erro"><%= erros.senha_atual %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Nova senha</span>
+            <input class="<%= erros.nova_senha ? 'invalido' : '' %>" type="password" name="nova_senha" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" <%= erros.nova_senha ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.nova_senha) { %><span class="campo-erro"><%= erros.nova_senha %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Confirmar nova senha</span>
+            <input class="<%= erros.confirmar_senha ? 'invalido' : '' %>" type="password" name="confirmar_senha" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Repita a nova senha" <%= erros.confirmar_senha ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.confirmar_senha) { %><span class="campo-erro"><%= erros.confirmar_senha %></span><% } %>
+          </label>
+        </div>
+
+        <div class="portal-form-acoes">
+          <a class="btn btn-fantasma" href="/portal">Cancelar</a>
+          <button class="btn btn-primario" type="submit">
+            <svg class="icone"><use href="#i-check"></use></svg>
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,71 @@
+<%- include('partials/header', { titulo, pagina }) %>
+
+<section class="site-pagina-hero">
+  <div class="site-container site-pagina-hero-inner">
+    <div class="anim-revelar">
+      <span class="site-eyebrow"><span class="site-pulso"></span> Serviços e valores</span>
+      <h1>Tratamento claro, do orçamento ao sorriso final.</h1>
+      <p>
+        Valores transparentes e tempo de atendimento estimado para você se planejar.
+        Na avaliação, o dentista explica cada etapa e monta um plano personalizado.
+      </p>
+    </div>
+    <div class="site-pagina-hero-card anim-revelar">
+      <span class="site-pagina-hero-icone"><svg class="icone"><use href="#i-money"></use></svg></span>
+      <strong>Sem surpresas</strong>
+      <p>O valor final é confirmado na avaliação, considerando o seu caso.</p>
+      <a class="btn btn-primario btn-bloco" href="/agendar">
+        Agendar avaliação
+        <svg class="icone"><use href="#i-arrow-right"></use></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao">
+  <div class="site-container">
+    <h2 class="sr-only">Procedimentos e valores</h2>
+    <div class="site-servicos-grid site-servicos-grid-completo">
+      <% procedimentos.forEach((procedimento, indice) => { %>
+        <%- include('partials/servico-card', { procedimento, indice }) %>
+      <% }) %>
+    </div>
+
+    <div class="site-transparencia anim-revelar">
+      <span class="site-transparencia-icone"><svg class="icone"><use href="#i-info"></use></svg></span>
+      <div>
+        <strong>Como funcionam os valores</strong>
+        <p>
+          Os preços são referências para o procedimento padrão. Casos que exigem
+          exames, materiais especiais ou mais de uma sessão recebem um orçamento
+          detalhado antes do início do tratamento.
+        </p>
+      </div>
+      <a class="btn btn-fantasma" href="/agendar">Tirar dúvidas na avaliação</a>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao site-secao-cta">
+  <div class="site-container">
+    <div class="site-cta">
+      <div>
+        <span class="site-eyebrow site-eyebrow-escura">Vamos começar?</span>
+        <h2>Escolha o cuidado e o melhor horário.</h2>
+        <p>A recepção confirma a sua solicitação por telefone ou e-mail.</p>
+      </div>
+      <div class="site-cta-acoes">
+        <a class="btn btn-branco btn-grande" href="/agendar">
+          Agendar consulta
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+        <a class="btn btn-vidro btn-grande" href="https://wa.me/<%= clinica.whatsapp %>" target="_blank" rel="noopener">
+          <svg class="icone"><use href="#i-phone"></use></svg>
+          Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

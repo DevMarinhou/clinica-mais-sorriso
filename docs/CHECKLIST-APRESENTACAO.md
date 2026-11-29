@@ -23,6 +23,8 @@
 
 - [ ] Aba aberta em `https://clinica.seudominio.com:8443/login`.
 - [ ] Credenciais à mão: `admin` / `senha123`.
+- [ ] Aba do site público (`/`) e do portal (`/portal/login`) abertas.
+- [ ] Credenciais do paciente: CPF `123.456.789-09` / `paciente123`.
 - [ ] Segunda janela anônima para demonstrar outro perfil (`financeiro`).
 - [ ] Terminal SSH na VM02 com `sudo journalctl -u clinica -f` (opcional).
 - [ ] Slides/relatório abertos para mostrar a arquitetura.
@@ -31,7 +33,7 @@
 
 ---
 
-## 2. Roteiro de demonstração (12 minutos)
+## 2. Roteiro de demonstração (15 minutos)
 
 ### 2.1 Abertura — 1 min
 
@@ -103,7 +105,23 @@ horário de início. Consultas canceladas liberam o horário.”
 **Fala sugerida:** “a permissão é validada no servidor; esconder o menu é só
 usabilidade, não é a proteção.”
 
-### 2.7 Infraestrutura — 2 min (se a banca pedir)
+### 2.7 Site público e portal do paciente — 3 min
+
+1. Abra `/` em uma janela anônima e mostre a home, os serviços e a equipe.
+2. Em `/agendar`, preencha um CPF válido, escolha procedimento e horário e envie.
+   Mostre a página de confirmação.
+3. Abra `/portal/login` e entre com o CPF `123.456.789-09` e a senha
+   `paciente123`.
+4. No painel do paciente, mostre a próxima consulta e o histórico.
+5. Abra uma consulta futura, mostre o detalhe e **cancele** (ou agende um novo
+   horário pelo portal).
+6. Volte à área da equipe e abra a ficha do paciente para mostrar o cartão
+   **Portal do paciente** com a opção de redefinir/remover o acesso.
+
+**Fala sugerida:** “o paciente só enxerga as próprias consultas; o filtro por
+`paciente_id` é feito no servidor. A recepção controla quem tem acesso ao portal.”
+
+### 2.8 Infraestrutura — 2 min (se a banca pedir)
 
 No terminal:
 
@@ -172,6 +190,23 @@ valores do usuário no SQL.
 Token de 32 bytes por sessão, embutido em todo formulário POST e validado no
 servidor. POST sem token retorna 403.
 
+**Como o paciente entra no portal?**
+Com CPF e senha. A senha fica na coluna opcional `pacientes.senha`, com hash
+scrypt. A recepção libera, redefine ou remove o acesso pela ficha do paciente.
+Toda consulta do portal é filtrada por `paciente_id`; tentar abrir a consulta de
+outro paciente retorna 404.
+
+**O agendamento do site cria cadastro automaticamente?**
+Sim. O sistema procura o CPF; se não existir, cadastra o paciente com os dados
+informados. Depois valida horário comercial e conflito de agenda, grava a consulta
+como `agendada` e registra a origem em `observacoes`. A recepção confirma o
+horário.
+
+**O paciente pode cancelar qualquer consulta?**
+Somente consultas futuras com status `agendada` ou `confirmada`. Depois do
+atendimento ou de uma consulta já cancelada, o portal orienta a falar com a
+recepção.
+
 **O que é o conflito de agenda?**
 Duas consultas se sobrepõem se `inicio_A < fim_B` e `inicio_B < fim_A`, onde
 `fim = inicio + duracao_minutos`. A verificação é feita para o dentista **e**
@@ -197,8 +232,10 @@ validação manual. O detalhamento está na seção 9 do relatório.
 1. No notebook: `cd clinica-odontologica-node && npm start`.
 2. MySQL local já contém o banco `clinica_odontologica_dev` com o seed.
 3. Acesse `http://localhost:3000` e use as mesmas contas.
-4. Mostre o relatório e os arquivos de deploy como evidência da implantação.
-5. Se possível, tenha prints das telas na AWS (login, health check, `ufw status`).
+4. Para o portal, use `http://localhost:3000/portal/login` com
+   `123.456.789-09` / `paciente123`.
+5. Mostre o relatório e os arquivos de deploy como evidência da implantação.
+6. Se possível, tenha prints das telas na AWS (login, health check, `ufw status`).
 
 ---
 
@@ -206,6 +243,7 @@ validação manual. O detalhamento está na seção 9 do relatório.
 
 - [ ] URL pública funcionando com HTTPS na 8443.
 - [ ] Print do painel e de uma ficha de paciente.
+- [ ] Print do site público (home/serviços) e do portal do paciente.
 - [ ] Print do conflito de agenda.
 - [ ] CSV exportado.
 - [ ] Print das páginas 403 e 404.

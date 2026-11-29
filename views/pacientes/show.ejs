@@ -98,6 +98,53 @@
         <div><strong><%= resumo.canceladas %></strong><small>canceladas</small></div>
       </div>
     </section>
+
+    <section class="card portal-acesso-card anim-revelar" id="portal">
+      <div class="card-topo">
+        <div>
+          <span class="card-sobretitulo">Área do paciente</span>
+          <h3>Portal do paciente</h3>
+        </div>
+        <span class="badge badge-<%= paciente.senha ? 'sucesso' : 'neutro' %>">
+          <%= paciente.senha ? 'Ativo' : 'Inativo' %>
+        </span>
+      </div>
+
+      <p class="texto-suave">
+        <% if (paciente.senha) { %>
+          O paciente entra em <strong>/portal</strong> com o CPF e a senha definida abaixo.
+        <% } else { %>
+          Sem senha, o paciente não consegue entrar no portal. Defina uma senha para liberar o acesso.
+        <% } %>
+      </p>
+
+      <form class="portal-acesso-form" method="post" action="/pacientes/<%= paciente.id %>/portal">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="acao" value="definir">
+        <label class="campo">
+          <span class="campo-rotulo"><%= paciente.senha ? 'Nova senha' : 'Senha de acesso' %></span>
+          <input type="password" name="senha_portal" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+        </label>
+        <label class="campo">
+          <span class="campo-rotulo">Confirmar senha</span>
+          <input type="password" name="senha_portal_confirma" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Repita a senha">
+        </label>
+        <button class="btn btn-primario btn-bloco btn-pequeno" type="submit">
+          <svg class="icone"><use href="#i-lock"></use></svg>
+          <%= paciente.senha ? 'Redefinir senha' : 'Liberar acesso' %>
+        </button>
+      </form>
+
+      <% if (paciente.senha) { %>
+        <form method="post" action="/pacientes/<%= paciente.id %>/portal" data-confirm="Remover o acesso deste paciente ao portal? Ele deixará de conseguir entrar até que uma nova senha seja definida.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="acao" value="remover">
+          <button class="btn btn-fantasma btn-bloco btn-pequeno btn-texto-perigo" type="submit">
+            Remover acesso ao portal
+          </button>
+        </form>
+      <% } %>
+    </section>
   </div>
 </div>
 

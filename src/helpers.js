@@ -325,6 +325,122 @@ function validarPaciente(body) {
   return { valores, erros };
 }
 
+function validarLoginPaciente(body) {
+  const valores = {
+    cpf: normalizarCpf(body.cpf),
+    senha: String(body.senha || '')
+  };
+  const erros = {};
+
+  if (!cpfValido(valores.cpf)) erros.cpf = 'Informe um CPF válido.';
+  if (!valores.senha) erros.senha = 'Informe sua senha.';
+
+  return { valores, erros };
+}
+
+function validarAgendamento(body) {
+  const valores = {
+    dentista_id: Number(body.dentista_id) || 0,
+    procedimento_id: Number(body.procedimento_id) || 0,
+    data_hora: String(body.data_hora || '').trim(),
+    observacoes: normalizarTexto(body.observacoes)
+  };
+  const erros = {};
+
+  if (valores.dentista_id <= 0) erros.dentista_id = 'Selecione o dentista.';
+  if (valores.procedimento_id <= 0) erros.procedimento_id = 'Selecione o procedimento.';
+  if (!dataHoraValida(valores.data_hora)) {
+    erros.data_hora = 'Informe a data e o horário do atendimento.';
+  } else {
+    valores.data_hora_mysql = paraMysqlDataHora(valores.data_hora);
+  }
+  if (valores.observacoes.length > 180) {
+    erros.observacoes = 'Observações muito longas (máximo 180 caracteres).';
+  }
+
+  return { valores, erros };
+}
+
+function validarContatoPaciente(body) {
+  const valores = {
+    telefone: normalizarTelefone(body.telefone),
+    email: String(body.email || '').trim().toLowerCase()
+  };
+  const erros = {};
+
+  if (!valores.telefone && !valores.email) {
+    erros.telefone = 'Informe um telefone ou um e-mail para contato.';
+  }
+  if (valores.telefone && !telefoneValido(valores.telefone)) {
+    erros.telefone = 'Telefone inválido. Use DDD + número.';
+  }
+  if (valores.email && !emailValido(valores.email)) {
+    erros.email = 'E-mail inválido.';
+  }
+
+  return { valores, erros };
+}
+
+function validarTrocaSenhaPaciente(body) {
+  const valores = {
+    senha_atual: String(body.senha_atual || ''),
+    nova_senha: String(body.nova_senha || ''),
+    confirmar_senha: String(body.confirmar_senha || '')
+  };
+  const erros = {};
+
+  if (valores.nova_senha) {
+    if (valores.nova_senha.length < 6 || valores.nova_senha.length > 72) {
+      erros.nova_senha = 'A nova senha deve ter entre 6 e 72 caracteres.';
+    }
+    if (valores.nova_senha !== valores.confirmar_senha) {
+      erros.confirmar_senha = 'As senhas não conferem.';
+    }
+    if (!valores.senha_atual) {
+      erros.senha_atual = 'Informe a senha atual para trocar a senha.';
+    }
+  }
+
+  return { valores, erros };
+}
+
+function horarioComercial(dataHora, duracaoMinutos) {
+  if (!dataHoraValida(dataHora)) return 'Informe uma data e um horário válidos.';
+
+  const [data, hora] = String(dataHora).split('T');
+  const [ano, mes, dia] = data.split('-').map(Number);
+  const [h, m] = hora.split(':').map(Number);
+  const inicio = new Date(ano, mes - 1, dia, h, m);
+
+  if (inicio.getDay() === 0) {
+    return 'Aos domingos a clínica está fechada. Escolha de segunda a sábado.';
+  }
+
+  const minutos = h * 60 + m;
+  if (minutos < 8 * 60) return 'A clínica atende a partir das 8h.';
+
+  const duracao = Number(duracaoMinutos) || 0;
+  if (minutos + duracao > 18 * 60) return 'O atendimento precisa terminar até as 18h.';
+  if (inicio.getTime() < Date.now() - 5 * 60 * 1000) return 'Escolha um horário a partir de agora.';
+
+  return null;
+}
+
+function proximoDiaUtilISO(dias = 1) {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  while (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  const dia = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mes}-${dia}`;
+}
+
+function consultaCancelavel(consulta) {
+  if (!consulta || !['agendada', 'confirmada'].includes(consulta.status)) return false;
+  const data = new Date(String(consulta.data_hora).replace(' ', 'T'));
+  return !Number.isNaN(data.getTime()) && data.getTime() > Date.now();
+}
+
 function validarDentista(body) {
   const valores = {
     nome: normalizarTexto(body.nome),
@@ -503,6 +619,13 @@ module.exports = {
   perfilInfo,
   paginacao,
   validarLogin,
+  validarLoginPaciente,
+  validarAgendamento,
+  validarContatoPaciente,
+  validarTrocaSenhaPaciente,
+  horarioComercial,
+  proximoDiaUtilISO,
+  consultaCancelavel,
   validarPaciente,
   validarDentista,
   validarProcedimento,

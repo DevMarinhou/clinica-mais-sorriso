@@ -2,7 +2,8 @@
 
 O banco `clinica_odontologica` mantém o modelo original de **5 tabelas** do projeto
 Clínica Odontológica, com chaves estrangeiras, `DECIMAL(10,2)` para valores e
-`ENUM` para o status da consulta.
+`ENUM` para o status da consulta. O acesso do paciente ao portal usa uma coluna
+**opcional** `pacientes.senha` — não foi criada uma sexta tabela.
 
 ## Diagrama entidade-relacionamento
 
@@ -26,6 +27,7 @@ erDiagram
         varchar telefone
         varchar email
         varchar endereco
+        varchar senha
         datetime criado_em
     }
 
@@ -98,7 +100,11 @@ aplicação, além da máscara `000.000.000-00`.
 | `telefone` | `VARCHAR(20)` | NULL |
 | `email` | `VARCHAR(100)` | NULL |
 | `endereco` | `VARCHAR(150)` | NULL |
+| `senha` | `VARCHAR(255)` | NULL — hash scrypt do portal |
 | `criado_em` | `DATETIME` | NOT NULL |
+
+Quando `senha` é `NULL`, o paciente não consegue entrar no portal. A recepção
+define, redefine ou remove esse acesso pela ficha do paciente.
 
 ### `dentistas`
 
@@ -163,6 +169,11 @@ apagado, preservando a integridade dos relatórios.
    não é excluído (FK `RESTRICT` + mensagem amigável na interface).
 7. **Dentista inativo** — não aparece como opção para novos agendamentos.
 8. **Histórico** — consultas canceladas liberam o horário para um novo agendamento.
+9. **Acesso do paciente** — o portal exige CPF válido e senha scrypt; toda consulta
+   é filtrada por `paciente_id`, impedindo acesso ao histórico de outro paciente.
+10. **Agendamento público** — cria ou reutiliza o paciente pelo CPF e grava a
+    consulta como `agendada`, com a origem registrada em `observacoes`
+    (`Solicitação pelo site.` ou `Solicitação pelo portal.`).
 
 ## Índices
 
@@ -194,6 +205,12 @@ O modelo está em **3ª forma normal**:
 mysql -u root -p < database/01_schema.sql
 mysql -u root -p < database/00_usuario.sql
 mysql -u root -p < database/02_seed.sql
+```
+
+Para um banco criado antes do portal do paciente, rode a migração idempotente:
+
+```bash
+mysql -u root -p clinica_odontologica < database/03_portal.sql
 ```
 
 > Em produção, troque a senha de `clinica_app` no `00_usuario.sql` e no `.env` da

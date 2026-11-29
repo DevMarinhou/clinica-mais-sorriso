@@ -1,0 +1,177 @@
+<%- include('partials/header', { titulo, pagina }) %>
+
+<section class="site-pagina-hero site-pagina-hero-compacta">
+  <div class="site-container">
+    <div class="anim-reveal">
+      <span class="site-eyebrow"><span class="site-pulso"></span> Agendamento</span>
+      <h1>Escolha seu horário. A gente confirma com você.</h1>
+      <p>
+        Preencha os dados abaixo e envie a solicitação. A recepção confirma a
+        disponibilidade por telefone ou e-mail. Já é paciente?
+        <a class="link-suave" href="/portal/login">Entre no portal</a> e agende em segundos.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="site-secao site-agendar-secao">
+  <div class="site-container site-agendar-grid">
+    <form class="site-form" method="post" action="/agendar" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <% if (Object.keys(erros).length) { %>
+        <div class="alerta alerta-erro" role="alert">
+          <svg class="icone"><use href="#i-alert"></use></svg>
+          <span>Confira os campos destacados para enviar sua solicitação.</span>
+        </div>
+      <% } %>
+
+      <fieldset class="site-form-bloco">
+        <legend>
+          <span class="site-form-numero">1</span>
+          Seus dados
+        </legend>
+
+        <div class="site-form-grid">
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Nome completo <span class="obrigatorio">*</span></span>
+            <input class="<%= erros.nome ? 'invalido' : '' %>" type="text" name="nome" value="<%= valores.nome || '' %>" maxlength="100" required autocomplete="name" placeholder="Como você quer ser chamado(a)" <%= erros.nome ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.nome) { %><span class="campo-erro"><%= erros.nome %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">CPF <span class="obrigatorio">*</span></span>
+            <input class="<%= erros.cpf ? 'invalido' : '' %>" type="text" name="cpf" value="<%= valores.cpf || '' %>" inputmode="numeric" maxlength="14" data-mask="cpf" required placeholder="000.000.000-00" <%= erros.cpf ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.cpf) { %><span class="campo-erro"><%= erros.cpf %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Data de nascimento <span class="obrigatorio">*</span></span>
+            <input class="<%= erros.data_nascimento ? 'invalido' : '' %>" type="date" name="data_nascimento" value="<%= String(valores.data_nascimento || '').slice(0, 10) %>" max="<%= hojeISO() %>" required <%= erros.data_nascimento ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.data_nascimento) { %><span class="campo-erro"><%= erros.data_nascimento %></span><% } %>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Telefone / WhatsApp</span>
+            <input class="<%= erros.telefone ? 'invalido' : '' %>" type="tel" name="telefone" value="<%= valores.telefone || '' %>" inputmode="tel" maxlength="15" data-mask="telefone" autocomplete="tel" placeholder="(11) 98888-1010" <%= erros.telefone ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.telefone) { %><span class="campo-erro"><%= erros.telefone %></span><% } %>
+          </label>
+
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">E-mail</span>
+            <input class="<%= erros.email ? 'invalido' : '' %>" type="email" name="email" value="<%= valores.email || '' %>" maxlength="100" autocomplete="email" placeholder="voce@email.com" <%= erros.email ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.email) { %><span class="campo-erro"><%= erros.email %></span><% } %>
+            <span class="campo-dica">Informe telefone ou e-mail para a recepção confirmar o horário.</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="site-form-bloco">
+        <legend>
+          <span class="site-form-numero">2</span>
+          Sua consulta
+        </legend>
+
+        <div class="site-form-grid">
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Procedimento <span class="obrigatorio">*</span></span>
+            <select class="<%= erros.procedimento_id ? 'invalido' : '' %>" name="procedimento_id" required data-agendamento-procedimento <%= erros.procedimento_id ? 'aria-invalid="true"' : '' %>>
+              <option value="">Selecione o cuidado desejado</option>
+              <% procedimentos.forEach((procedimento) => { %>
+                <option
+                  value="<%= procedimento.id %>"
+                  data-preco="<%= procedimento.preco %>"
+                  data-duracao="<%= procedimento.duracao_minutos %>"
+                  data-nome="<%= procedimento.nome %>"
+                  <%= Number(valores.procedimento_id) === Number(procedimento.id) ? 'selected' : '' %>
+                ><%= procedimento.nome %> — <%= formatarMoeda(procedimento.preco) %> · <%= procedimento.duracao_minutos %> min</option>
+              <% }) %>
+            </select>
+            <% if (erros.procedimento_id) { %><span class="campo-erro"><%= erros.procedimento_id %></span><% } %>
+          </label>
+
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Dentista <span class="obrigatorio">*</span></span>
+            <select class="<%= erros.dentista_id ? 'invalido' : '' %>" name="dentista_id" required data-agendamento-dentista <%= erros.dentista_id ? 'aria-invalid="true"' : '' %>>
+              <option value="">Selecione o profissional</option>
+              <% dentistas.forEach((dentista) => { %>
+                <option value="<%= dentista.id %>" <%= Number(valores.dentista_id) === Number(dentista.id) ? 'selected' : '' %>>
+                  <%= dentista.nome %><%= dentista.especialidade ? ` — ${dentista.especialidade}` : '' %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (erros.dentista_id) { %><span class="campo-erro"><%= erros.dentista_id %></span><% } %>
+          </label>
+
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Data e horário <span class="obrigatorio">*</span></span>
+            <input class="<%= erros.data_hora ? 'invalido' : '' %>" type="datetime-local" name="data_hora" value="<%= valores.data_hora || '' %>" min="<%= hojeISO() %>T08:00" required <%= erros.data_hora ? 'aria-invalid="true"' : '' %>>
+            <% if (erros.data_hora) { %><span class="campo-erro"><%= erros.data_hora %></span><% } %>
+            <span class="campo-dica">Atendemos de segunda a sábado, das 8h às 18h.</span>
+          </label>
+
+          <label class="campo campo-largo">
+            <span class="campo-rotulo">Alguma observação?</span>
+            <textarea class="<%= erros.observacoes ? 'invalido' : '' %>" name="observacoes" rows="3" maxlength="180" placeholder="Conte se sente dor, ansiedade ou tem alguma preferência de horário." <%= erros.observacoes ? 'aria-invalid="true"' : '' %>><%= valores.observacoes || '' %></textarea>
+            <% if (erros.observacoes) { %><span class="campo-erro"><%= erros.observacoes %></span><% } %>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="site-form-resumo" data-agendamento-resumo>
+        <span class="site-form-resumo-icone"><svg class="icone"><use href="#i-calendar-check"></use></svg></span>
+        <div>
+          <strong data-resumo-titulo>Selecione o procedimento</strong>
+          <span data-resumo-detalhe>O resumo do seu agendamento aparece aqui.</span>
+        </div>
+        <strong class="site-form-resumo-valor" data-resumo-valor>—</strong>
+      </div>
+
+      <div class="site-form-acoes">
+        <a class="btn btn-fantasma" href="/servicos">Ver todos os serviços</a>
+        <button class="btn btn-primario btn-grande" type="submit">
+          Enviar solicitação
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+
+      <p class="site-form-termo">
+        Ao enviar, você concorda que a clínica entre em contato para confirmar o
+        horário. A solicitação ainda não é uma consulta confirmada.
+      </p>
+    </form>
+
+    <aside class="site-agendar-lateral">
+      <div class="card site-agendar-card anim-reveal">
+        <span class="site-agendar-card-icone"><svg class="icone"><use href="#i-clock"></use></svg></span>
+        <h2>Como funciona</h2>
+        <ol class="site-mini-passos">
+          <li><span>1</span> Você envia a solicitação com o horário desejado.</li>
+          <li><span>2</span> A recepção confere a agenda e confirma por telefone ou e-mail.</li>
+          <li><span>3</span> No dia, chegue com 10 minutos de antecedência.</li>
+        </ol>
+      </div>
+
+      <div class="card site-agendar-card anim-reveal">
+        <span class="site-agendar-card-icone"><svg class="icone"><use href="#i-map"></use></svg></span>
+        <h2>Onde estamos</h2>
+        <p class="texto-suave"><%= clinica.endereco %></p>
+        <p class="texto-suave"><%= clinica.horario %></p>
+        <a class="link-suave" href="https://maps.google.com/?q=<%= encodeURIComponent(clinica.endereco) %>" target="_blank" rel="noopener">
+          Abrir no mapa
+          <svg class="icone"><use href="#i-arrow-right"></use></svg>
+        </a>
+      </div>
+
+      <div class="site-agendar-ajuda">
+        <svg class="icone"><use href="#i-phone"></use></svg>
+        <div>
+          <strong>Prefere falar com alguém?</strong>
+          <a href="https://wa.me/<%= clinica.whatsapp %>" target="_blank" rel="noopener"><%= clinica.telefone %> no WhatsApp</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,17 @@
+<%
+  const iconesServico = ['tooth', 'sparkles', 'shield', 'check-circle', 'clock', 'activity'];
+  const icone = iconesServico[(Number(indice) || 0) % iconesServico.length];
+%>
+<article class="site-servico">
+  <span class="site-servico-icone"><svg class="icone"><use href="#i-<%= icone %>"></use></svg></span>
+  <h3><%= procedimento.nome %></h3>
+  <p><%= procedimento.descricao || 'Tratamento planejado com avaliação individual e acompanhamento.' %></p>
+  <div class="site-servico-rodape">
+    <strong><%= formatarMoeda(procedimento.preco) %></strong>
+    <span><svg class="icone"><use href="#i-clock"></use></svg> <%= procedimento.duracao_minutos %> min</span>
+  </div>
+  <a class="site-servico-link" href="/agendar?procedimento=<%= procedimento.id %>">
+    Agendar este cuidado
+    <svg class="icone"><use href="#i-arrow-right"></use></svg>
+  </a>
+</article>
