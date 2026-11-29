@@ -1,0 +1,158 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="/dentistas">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      Voltar para dentistas
+    </a>
+    <span class="pagina-sobretitulo">Agenda do profissional</span>
+    <h2><%= dentista.nome %></h2>
+    <p><%= dentista.cro %><%= dentista.especialidade ? ` · ${dentista.especialidade}` : '' %></p>
+  </div>
+
+  <div class="pagina-acoes">
+    <% if (usuario.perfil === 'admin') { %>
+      <a class="btn btn-fantasma" href="/dentistas/<%= dentista.id %>/editar">
+        <svg class="icone"><use href="#i-edit"></use></svg>
+        Editar
+      </a>
+    <% } %>
+    <% if (['admin', 'recepcao'].includes(usuario.perfil)) { %>
+      <a class="btn btn-primario" href="/consultas/nova?dentista_id=<%= dentista.id %>">
+        <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+        Agendar
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<div class="ficha-grid">
+  <section class="card ficha-perfil anim-revelar">
+    <div class="ficha-perfil-topo">
+      <span class="avatar avatar-xl <%= corAvatar(dentista.id) %>"><%= iniciais(dentista.nome) %></span>
+      <div>
+        <h3><%= dentista.nome %></h3>
+        <p><%= dentista.especialidade || 'Clínico geral' %></p>
+        <div class="pills">
+          <span class="badge badge-<%= Number(dentista.ativo) === 1 ? 'sucesso' : 'neutro' %>"><%= Number(dentista.ativo) === 1 ? 'Ativo' : 'Inativo' %></span>
+          <span class="pill pill-neutro"><%= resumo.total %> atendimentos</span>
+        </div>
+      </div>
+    </div>
+
+    <dl class="ficha-dados">
+      <div>
+        <dt><svg class="icone"><use href="#i-id"></use></svg> CRO</dt>
+        <dd><%= dentista.cro %></dd>
+      </div>
+      <div>
+        <dt><svg class="icone"><use href="#i-phone"></use></svg> Telefone</dt>
+        <dd><%= dentista.telefone || '—' %></dd>
+      </div>
+      <div>
+        <dt><svg class="icone"><use href="#i-mail"></use></svg> E-mail</dt>
+        <dd><%= dentista.email || '—' %></dd>
+      </div>
+      <div>
+        <dt><svg class="icone"><use href="#i-calendar"></use></svg> Cadastro</dt>
+        <dd><%= formatarData(dentista.criado_em) %></dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="ficha-lateral">
+    <section class="card mini-stats anim-revelar">
+      <div class="mini-stat">
+        <span class="mini-stat-icone mini-stat-azul"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+        <div><strong><%= resumo.total %></strong><small>atendimentos</small></div>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-icone mini-stat-verde"><svg class="icone"><use href="#i-check-circle"></use></svg></span>
+        <div><strong><%= resumo.concluidas %></strong><small>concluídos</small></div>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-stat-icone mini-stat-ambar"><svg class="icone"><use href="#i-clock"></use></svg></span>
+        <div><strong><%= resumo.proximas %></strong><small>próximos</small></div>
+      </div>
+    </section>
+
+    <% if (Number(dentista.ativo) !== 1) { %>
+      <div class="alerta alerta-aviso anim-revelar">
+        <svg class="icone"><use href="#i-alert"></use></svg>
+        <span>Este profissional está inativo e não recebe novos agendamentos.</span>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<section class="card tabela-card anim-revelar">
+  <div class="card-topo">
+    <div>
+      <span class="card-sobretitulo">Atendimentos</span>
+      <h3>Agenda e histórico</h3>
+    </div>
+    <span class="pill pill-neutro"><%= consultas.length %> registros</span>
+  </div>
+
+  <% if (consultas.length) { %>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Paciente</th>
+            <th scope="col">Procedimento</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const consulta of consultas) { %>
+            <tr>
+              <td data-label="Data">
+                <strong><%= formatarData(consulta.data_hora) %></strong>
+                <small class="texto-bloco"><%= formatarHora(consulta.data_hora) %></small>
+              </td>
+              <td data-label="Paciente"><%= consulta.paciente %></td>
+              <td data-label="Procedimento"><%= consulta.procedimento %></td>
+              <td data-label="Valor"><%= formatarMoeda(consulta.preco) %></td>
+              <td data-label="Status"><span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span></td>
+              <td class="col-acoes" data-label="Ações">
+                <a class="btn-icone" href="/consultas/<%= consulta.id %>" title="Ver consulta" aria-label="Ver consulta">
+                  <svg class="icone"><use href="#i-eye"></use></svg>
+                </a>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <%- include('../partials/empty', {
+      icone: 'calendar',
+      titulo: 'Nenhum atendimento registrado',
+      texto: 'A agenda deste profissional aparecerá aqui.',
+      acao: ['admin', 'recepcao'].includes(usuario.perfil) ? { href: `/consultas/nova?dentista_id=${dentista.id}`, label: 'Agendar consulta' } : null
+    }) %>
+  <% } %>
+</section>
+
+<% if (usuario.perfil === 'admin' && resumo.total === 0) { %>
+  <div class="zona-perigo anim-revelar">
+    <div>
+      <strong>Excluir cadastro</strong>
+      <p>Como este dentista ainda não tem consultas, o cadastro pode ser removido.</p>
+    </div>
+    <form action="/dentistas/<%= dentista.id %>/excluir" method="post" data-confirm="Excluir o dentista <%= dentista.nome %>?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-perigo" type="submit">
+        <svg class="icone"><use href="#i-trash"></use></svg>
+        Excluir dentista
+      </button>
+    </form>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

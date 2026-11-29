@@ -1,0 +1,157 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Agenda</span>
+    <h2>Consultas</h2>
+    <p>Acompanhe confirmações, atendimentos do dia e o histórico da clínica.</p>
+  </div>
+  <% if (podeGerenciarConsultas) { %>
+    <a class="btn btn-primario" href="/consultas/nova">
+      <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+      Novo agendamento
+    </a>
+  <% } %>
+</div>
+
+<nav class="tabs anim-revelar" aria-label="Visões da agenda">
+  <%
+    const abas = [
+      { id: 'hoje', label: 'Hoje', qtd: contadores.hoje },
+      { id: 'proximas', label: 'Próximas', qtd: contadores.proximas },
+      { id: 'todas', label: 'Todas', qtd: contadores.todas },
+      { id: 'concluidas', label: 'Concluídas', qtd: contadores.concluidas },
+      { id: 'canceladas', label: 'Canceladas', qtd: contadores.canceladas }
+    ];
+  %>
+  <% for (const aba of abas) {
+    const params = new URLSearchParams();
+    params.set('visao', aba.id);
+    if (filtros.q) params.set('q', filtros.q);
+    if (filtros.dentista_id) params.set('dentista_id', String(filtros.dentista_id));
+    if (filtros.data) params.set('data', filtros.data);
+  %>
+    <a class="tab <%= visao === aba.id ? 'ativo' : '' %>" href="/consultas?<%= params.toString() %>" <%= visao === aba.id ? 'aria-current="page"' : '' %>>
+      <%= aba.label %>
+      <span class="tab-contagem"><%= aba.qtd %></span>
+    </a>
+  <% } %>
+</nav>
+
+<form class="barra-filtros anim-revelar" method="get" action="/consultas">
+  <input type="hidden" name="visao" value="<%= visao %>">
+
+  <label class="busca-campo">
+    <svg class="icone"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar paciente ou dentista" aria-label="Buscar consultas" autocomplete="off">
+  </label>
+
+  <label class="select-campo">
+    <span class="sr-only">Filtrar por dentista</span>
+    <select name="dentista_id" data-auto-enviar>
+      <option value="">Todos os dentistas</option>
+      <% for (const dentista of dentistas) { %>
+        <option value="<%= dentista.id %>" <%= Number(filtros.dentista_id) === dentista.id ? 'selected' : '' %>><%= dentista.nome %></option>
+      <% } %>
+    </select>
+  </label>
+
+  <label class="campo-data">
+    <span class="sr-only">Filtrar por data</span>
+    <input type="date" name="data" value="<%= filtros.data %>" aria-label="Filtrar por data">
+  </label>
+
+  <button class="btn btn-fantasma" type="submit">Filtrar</button>
+  <% if (filtros.q || filtros.dentista_id || filtros.data) { %>
+    <a class="btn btn-limpar" href="/consultas?visao=<%= visao %>">Limpar</a>
+  <% } %>
+</form>
+
+<% if (consultas.length) { %>
+  <div class="agenda">
+    <% let diaAtual = ''; %>
+    <% for (const consulta of consultas) {
+      const dia = String(consulta.data_hora).slice(0, 10);
+      if (dia !== diaAtual) {
+        diaAtual = dia;
+    %>
+      <div class="agenda-dia">
+        <span><%= diaSemana(dia) %>, <%= formatarData(dia) %></span>
+        <span class="agenda-dia-linha"></span>
+      </div>
+    <% } %>
+
+      <article class="consulta-card card anim-revelar">
+        <div class="consulta-hora">
+          <strong><%= formatarHora(consulta.data_hora) %></strong>
+          <small><%= consulta.duracao_minutos %> min</small>
+        </div>
+
+        <div class="consulta-corpo">
+          <a class="consulta-paciente" href="/pacientes/<%= consulta.paciente_id %>">
+            <span class="avatar avatar-sm <%= corAvatar(consulta.paciente_id) %>"><%= iniciais(consulta.paciente) %></span>
+            <span>
+              <strong><%= consulta.paciente %></strong>
+              <small><%= consulta.procedimento %> · <%= consulta.dentista %></small>
+            </span>
+          </a>
+
+          <div class="consulta-meta">
+            <span class="consulta-valor"><%= formatarMoeda(consulta.preco) %></span>
+            <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+          </div>
+        </div>
+
+        <div class="consulta-acoes">
+          <a class="btn-icone" href="/consultas/<%= consulta.id %>" title="Ver detalhes" aria-label="Ver consulta de <%= consulta.paciente %>">
+            <svg class="icone"><use href="#i-eye"></use></svg>
+          </a>
+
+          <% if (podeGerenciarConsultas) { %>
+            <% if (consulta.status === 'agendada') { %>
+              <form action="/consultas/<%= consulta.id %>/status" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="status" value="confirmada">
+                <button class="btn-icone btn-icone-sucesso" type="submit" title="Confirmar presença" aria-label="Confirmar consulta de <%= consulta.paciente %>">
+                  <svg class="icone"><use href="#i-check"></use></svg>
+                </button>
+              </form>
+            <% } else if (consulta.status === 'confirmada') { %>
+              <form action="/consultas/<%= consulta.id %>/status" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="status" value="em_andamento">
+                <button class="btn-icone btn-icone-aviso" type="submit" title="Iniciar atendimento" aria-label="Iniciar consulta de <%= consulta.paciente %>">
+                  <svg class="icone"><use href="#i-clock"></use></svg>
+                </button>
+              </form>
+            <% } else if (consulta.status === 'em_andamento') { %>
+              <form action="/consultas/<%= consulta.id %>/status" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="status" value="concluida">
+                <button class="btn-icone btn-icone-sucesso" type="submit" title="Concluir atendimento" aria-label="Concluir consulta de <%= consulta.paciente %>">
+                  <svg class="icone"><use href="#i-check-circle"></use></svg>
+                </button>
+              </form>
+            <% } %>
+            <a class="btn-icone" href="/consultas/<%= consulta.id %>/editar" title="Editar" aria-label="Editar consulta de <%= consulta.paciente %>">
+              <svg class="icone"><use href="#i-edit"></use></svg>
+            </a>
+          <% } %>
+        </div>
+      </article>
+    <% } %>
+  </div>
+
+  <%- include('../partials/pagination', { paginacao, filtros: { ...filtros, visao } }) %>
+<% } else { %>
+  <div class="card anim-revelar">
+    <%- include('../partials/empty', {
+      icone: 'calendar',
+      titulo: 'Nenhuma consulta nesta visão',
+      texto: 'Ajuste os filtros ou crie um novo agendamento.',
+      acao: podeGerenciarConsultas ? { href: '/consultas/nova', label: 'Novo agendamento' } : null
+    }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

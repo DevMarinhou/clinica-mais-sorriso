@@ -1,0 +1,48 @@
+<% if (paginacao && paginacao.totalPaginas > 1) {
+  const construirLink = (numero) => {
+    const params = new URLSearchParams();
+    Object.entries(filtros || {}).forEach(([chave, valor]) => {
+      if (valor !== '' && valor !== null && valor !== undefined && valor !== 0 && valor !== '0') {
+        params.set(chave, String(valor));
+      }
+    });
+    params.set('page', String(numero));
+    return `?${params.toString()}`;
+  };
+%>
+<nav class="paginacao" aria-label="Paginação">
+  <span class="paginacao-info">
+    <%= paginacao.total %> <%= paginacao.total === 1 ? 'registro' : 'registros' %>
+    <span class="paginacao-sep">·</span>
+    página <%= paginacao.pagina %> de <%= paginacao.totalPaginas %>
+  </span>
+
+  <div class="paginacao-botoes">
+    <% if (paginacao.temAnterior) { %>
+      <a class="pagina-botao" href="<%= construirLink(paginacao.anterior) %>" aria-label="Página anterior">
+        <svg class="icone"><use href="#i-chevron-left"></use></svg>
+      </a>
+    <% } else { %>
+      <span class="pagina-botao desabilitado" aria-hidden="true"><svg class="icone"><use href="#i-chevron-left"></use></svg></span>
+    <% } %>
+
+    <% for (const numero of paginacao.paginas) { %>
+      <% if (numero === '...') { %>
+        <span class="pagina-reticencias" aria-hidden="true">…</span>
+      <% } else if (numero === paginacao.pagina) { %>
+        <span class="pagina-botao ativo" aria-current="page"><%= numero %></span>
+      <% } else { %>
+        <a class="pagina-botao" href="<%= construirLink(numero) %>"><%= numero %></a>
+      <% } %>
+    <% } %>
+
+    <% if (paginacao.temProxima) { %>
+      <a class="pagina-botao" href="<%= construirLink(paginacao.proxima) %>" aria-label="Próxima página">
+        <svg class="icone"><use href="#i-chevron-right"></use></svg>
+      </a>
+    <% } else { %>
+      <span class="pagina-botao desabilitado" aria-hidden="true"><svg class="icone"><use href="#i-chevron-right"></use></svg></span>
+    <% } %>
+  </div>
+</nav>
+<% } %>

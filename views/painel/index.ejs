@@ -1,0 +1,243 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<section class="hero anim-revelar">
+  <div class="hero-conteudo">
+    <span class="hero-selo">
+      <svg class="icone"><use href="#i-sparkles"></use></svg>
+      <%= hojeExtenso() %>
+    </span>
+    <h2><%= saudacao() %>, <%= usuario.nome_completo.split(' ')[0] %>.</h2>
+    <p>
+      A clínica tem <strong><%= resumo.consultasHoje %></strong> <%= plural(resumo.consultasHoje, 'atendimento hoje', 'atendimentos hoje') %>
+      e <strong><%= resumo.aguardando %></strong> <%= plural(resumo.aguardando, 'confirmação pendente', 'confirmações pendentes') %>.
+    </p>
+    <div class="hero-acoes">
+      <a class="btn btn-branco" href="/consultas/nova">
+        <svg class="icone"><use href="#i-calendar-plus"></use></svg>
+        Novo agendamento
+      </a>
+      <a class="btn btn-vidro" href="/pacientes/novo">
+        <svg class="icone"><use href="#i-user-plus"></use></svg>
+        Novo paciente
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-arte" aria-hidden="true">
+    <span class="hero-orbita hero-orbita-1"></span>
+    <span class="hero-orbita hero-orbita-2"></span>
+    <span class="hero-orbita hero-orbita-3"></span>
+    <span class="hero-dente"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+  </div>
+</section>
+
+<section class="kpis" aria-label="Indicadores da clínica">
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-teal"><svg class="icone"><use href="#i-users"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Pacientes</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.pacientes %>" data-formato="numero">0</strong>
+      <small><%= resumo.novosPacientes %> <%= plural(resumo.novosPacientes, 'novo neste mês', 'novos neste mês') %></small>
+    </div>
+    <a class="kpi-link" href="/pacientes" aria-label="Ver pacientes">
+      <svg class="icone"><use href="#i-arrow-right"></use></svg>
+    </a>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-azul"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Consultas hoje</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.consultasHoje %>" data-formato="numero">0</strong>
+      <small>agenda do dia</small>
+    </div>
+    <a class="kpi-link" href="/consultas?visao=hoje" aria-label="Ver agenda de hoje">
+      <svg class="icone"><use href="#i-arrow-right"></use></svg>
+    </a>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-ambar"><svg class="icone"><use href="#i-clock"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Aguardando confirmação</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.aguardando %>" data-formato="numero">0</strong>
+      <small>próximos agendamentos</small>
+    </div>
+    <a class="kpi-link" href="/consultas?visao=proximas" aria-label="Ver próximos agendamentos">
+      <svg class="icone"><use href="#i-arrow-right"></use></svg>
+    </a>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-verde"><svg class="icone"><use href="#i-money"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Faturamento do mês</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.faturamento %>" data-formato="moeda">R$ 0,00</strong>
+      <small>consultas concluídas</small>
+    </div>
+    <a class="kpi-link" href="/relatorios" aria-label="Ver relatórios">
+      <svg class="icone"><use href="#i-arrow-right"></use></svg>
+    </a>
+  </article>
+</section>
+
+<div class="painel-grid">
+  <section class="card card-agenda anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Agenda</span>
+        <h3>Atendimentos de hoje</h3>
+      </div>
+      <a class="link-suave" href="/consultas?visao=hoje">Ver agenda <svg class="icone"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+
+    <% if (agendaHoje.length) { %>
+      <div class="agenda-lista">
+        <% for (const consulta of agendaHoje) { %>
+          <a class="agenda-item" href="/consultas/<%= consulta.id %>">
+            <span class="agenda-hora">
+              <strong><%= formatarHora(consulta.data_hora) %></strong>
+              <small><%= consulta.duracao_minutos %> min</small>
+            </span>
+            <span class="agenda-trilho"><span class="agenda-ponto"></span></span>
+            <span class="agenda-info">
+              <strong><%= consulta.paciente %></strong>
+              <small><%= consulta.procedimento %> · <%= consulta.dentista %></small>
+            </span>
+            <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+          </a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="vazio vazio-compacto">
+        <span class="vazio-icone"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+        <h3>Nenhum atendimento hoje</h3>
+        <p>A agenda está livre. Que tal reservar o próximo horário?</p>
+        <a class="btn btn-primario btn-pequeno" href="/consultas/nova">Agendar consulta</a>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="card card-proximas anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Próximos</span>
+        <h3>Agendamentos</h3>
+      </div>
+      <a class="link-suave" href="/consultas?visao=proximas">Ver todos <svg class="icone"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+
+    <% if (proximas.length) { %>
+      <ul class="lista-proximas">
+        <% for (const consulta of proximas) { %>
+          <li>
+            <a href="/consultas/<%= consulta.id %>">
+              <span class="proxima-data">
+                <strong><%= formatarData(consulta.data_hora).slice(0, 5) %></strong>
+                <small><%= formatarHora(consulta.data_hora) %></small>
+              </span>
+              <span class="proxima-info">
+                <strong><%= consulta.paciente %></strong>
+                <small><%= consulta.procedimento %></small>
+              </span>
+              <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    <% } else { %>
+      <p class="texto-suave">Nenhum agendamento futuro.</p>
+    <% } %>
+  </section>
+
+  <section class="card card-donut anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Este mês</span>
+        <h3>Status das consultas</h3>
+      </div>
+    </div>
+
+    <div class="donut-area">
+      <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Distribuição de consultas por status neste mês">
+        <g transform="rotate(-90 21 21)">
+          <circle class="donut-fundo" cx="21" cy="21" r="15.9155" pathLength="100"></circle>
+          <% let acumulado = 0; %>
+          <% for (const item of distribuicao) { %>
+            <% if (!item.total) continue; %>
+            <circle class="donut-fatia donut-<%= item.classe %>" cx="21" cy="21" r="15.9155" pathLength="100"
+              stroke-dasharray="<%= item.pct %> <%= 100 - item.pct %>"
+              stroke-dashoffset="<%= -acumulado %>"></circle>
+            <% acumulado += item.pct; %>
+          <% } %>
+        </g>
+        <text x="21" y="20" class="donut-numero"><%= totalMes %></text>
+        <text x="21" y="24" class="donut-label">consultas</text>
+      </svg>
+
+      <ul class="donut-legenda">
+        <% for (const item of distribuicao) { %>
+          <li>
+            <span class="legenda-cor legenda-<%= item.classe %>"></span>
+            <span class="legenda-nome"><%= item.label %></span>
+            <strong><%= item.total %></strong>
+            <small><%= formatarPercentual(item.pct) %></small>
+          </li>
+        <% } %>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card card-receita anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Financeiro</span>
+        <h3>Receita dos últimos 6 meses</h3>
+      </div>
+      <a class="link-suave" href="/relatorios">Relatórios <svg class="icone"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+
+    <div class="barras" role="img" aria-label="Receita mensal dos últimos seis meses">
+      <% for (const mes of meses) { %>
+        <div class="barra-item">
+          <span class="barra-valor"><%= formatarMoeda(mes.total) %></span>
+          <div class="barra-trilho">
+            <div class="barra-preenchimento" style="height: <%= Math.max(mes.pct, 2) %>%"></div>
+          </div>
+          <span class="barra-label"><%= mes.label %></span>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="card card-recentes anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Cadastros</span>
+        <h3>Pacientes recentes</h3>
+      </div>
+      <a class="link-suave" href="/pacientes">Ver todos <svg class="icone"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+
+    <% if (pacientesRecentes.length) { %>
+      <ul class="lista-pacientes">
+        <% for (const paciente of pacientesRecentes) { %>
+          <li>
+            <a href="/pacientes/<%= paciente.id %>">
+              <span class="avatar <%= corAvatar(paciente.id) %>"><%= iniciais(paciente.nome) %></span>
+              <span class="lista-paciente-info">
+                <strong><%= paciente.nome %></strong>
+                <small><%= paciente.cpf %></small>
+              </span>
+              <small class="lista-paciente-data"><%= formatarData(paciente.criado_em) %></small>
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    <% } else { %>
+      <p class="texto-suave">Nenhum paciente cadastrado ainda.</p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

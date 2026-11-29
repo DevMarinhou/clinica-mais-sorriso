@@ -1,0 +1,99 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="<%= modo === 'editar' ? `/dentistas/${dentista.id}` : '/dentistas' %>">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      <%= modo === 'editar' ? 'Voltar para a agenda' : 'Voltar para dentistas' %>
+    </a>
+    <span class="pagina-sobretitulo"><%= modo === 'editar' ? 'Edição' : 'Novo cadastro' %></span>
+    <h2><%= modo === 'editar' ? dentista.nome : 'Cadastrar dentista' %></h2>
+    <p>Dados profissionais e informações de contato.</p>
+  </div>
+</div>
+
+<% if (Object.keys(erros).length) { %>
+  <div class="alerta alerta-erro anim-revelar" role="alert">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>Corrija os campos destacados antes de salvar.</span>
+  </div>
+<% } %>
+
+<form class="formulario card anim-revelar" method="post" action="<%= modo === 'editar' ? `/dentistas/${dentista.id}` : '/dentistas' %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+      <div>
+        <h3>Dados profissionais</h3>
+        <p>Identificação do dentista e registro no conselho.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Nome completo <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.nome ? 'invalido' : '' %>" type="text" name="nome" value="<%= valores.nome || '' %>" maxlength="100" required placeholder="Ex.: Dra. Ana Paula Ferreira" <%= erros.nome ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.nome) { %><span class="campo-erro"><%= erros.nome %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">CRO <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.cro ? 'invalido' : '' %>" type="text" name="cro" value="<%= valores.cro || '' %>" maxlength="20" required placeholder="CRO-SP 12345" <%= erros.cro ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.cro) { %><span class="campo-erro"><%= erros.cro %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Especialidade</span>
+        <input class="<%= erros.especialidade ? 'invalido' : '' %>" type="text" name="especialidade" value="<%= valores.especialidade || '' %>" maxlength="60" placeholder="Ex.: Ortodontia" <%= erros.especialidade ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.especialidade) { %><span class="campo-erro"><%= erros.especialidade %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-phone"></use></svg></span>
+      <div>
+        <h3>Contato e disponibilidade</h3>
+        <p>Como a clínica pode falar com este profissional.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo">
+        <span class="campo-rotulo">Telefone</span>
+        <input class="<%= erros.telefone ? 'invalido' : '' %>" type="tel" name="telefone" value="<%= valores.telefone || '' %>" inputmode="tel" maxlength="15" data-mask="telefone" placeholder="(11) 98888-2222" <%= erros.telefone ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.telefone) { %><span class="campo-erro"><%= erros.telefone %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">E-mail</span>
+        <input class="<%= erros.email ? 'invalido' : '' %>" type="email" name="email" value="<%= valores.email || '' %>" maxlength="100" placeholder="dentista@clinicasorriso.com" <%= erros.email ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.email) { %><span class="campo-erro"><%= erros.email %></span><% } %>
+      </label>
+
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Status do cadastro</span>
+        <span class="caixa-marcacao">
+          <input type="checkbox" name="ativo" value="1" <%= Number(valores.ativo) === 1 ? 'checked' : '' %>>
+          <span>
+            <strong>Dentista ativo</strong>
+            <small>Profissionais inativos não recebem novos agendamentos.</small>
+          </span>
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <div class="form-acoes">
+    <a class="btn btn-fantasma" href="<%= modo === 'editar' ? `/dentistas/${dentista.id}` : '/dentistas' %>">Cancelar</a>
+    <button class="btn btn-primario" type="submit">
+      <svg class="icone"><use href="#i-check"></use></svg>
+      <%= modo === 'editar' ? 'Salvar alterações' : 'Cadastrar dentista' %>
+    </button>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

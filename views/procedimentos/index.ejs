@@ -1,0 +1,79 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Catálogo</span>
+    <h2>Procedimentos <span class="contagem"><%= paginacao.total %></span></h2>
+    <p>Serviços oferecidos, valores e duração média de cada atendimento.</p>
+  </div>
+  <% if (['admin', 'financeiro'].includes(usuario.perfil)) { %>
+    <a class="btn btn-primario" href="/procedimentos/novo">
+      <svg class="icone"><use href="#i-plus"></use></svg>
+      Novo procedimento
+    </a>
+  <% } %>
+</div>
+
+<form class="barra-filtros anim-revelar" method="get" action="/procedimentos" role="search">
+  <label class="busca-campo">
+    <svg class="icone"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar procedimento..." aria-label="Buscar procedimentos" autocomplete="off">
+  </label>
+  <button class="btn btn-fantasma" type="submit">Buscar</button>
+  <% if (filtros.q) { %>
+    <a class="btn btn-limpar" href="/procedimentos">Limpar</a>
+  <% } %>
+</form>
+
+<% if (procedimentos.length) { %>
+  <div class="cards-grid cards-grid-3">
+    <% for (const procedimento of procedimentos) { %>
+      <article class="card procedimento-card anim-revelar">
+        <div class="procedimento-topo">
+          <span class="procedimento-icone"><svg class="icone"><use href="#i-clipboard"></use></svg></span>
+          <span class="pill pill-neutro"><%= procedimento.duracao_minutos %> min</span>
+        </div>
+
+        <h3><%= procedimento.nome %></h3>
+        <p class="procedimento-descricao"><%= procedimento.descricao || 'Sem descrição cadastrada.' %></p>
+
+        <div class="procedimento-valor"><%= formatarMoeda(procedimento.preco) %></div>
+
+        <dl class="procedimento-meta">
+          <div><dt>Consultas</dt><dd><%= procedimento.total_consultas %></dd></div>
+          <div><dt>Receita</dt><dd><%= formatarMoeda(procedimento.receita) %></dd></div>
+        </dl>
+
+        <% if (['admin', 'financeiro'].includes(usuario.perfil)) { %>
+          <div class="card-acoes">
+            <a class="btn btn-fantasma btn-pequeno" href="/procedimentos/<%= procedimento.id %>/editar">
+              <svg class="icone"><use href="#i-edit"></use></svg>
+              Editar
+            </a>
+            <% if (Number(procedimento.total_consultas) === 0) { %>
+              <form action="/procedimentos/<%= procedimento.id %>/excluir" method="post" data-confirm="Excluir o procedimento <%= procedimento.nome %>?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn-icone btn-icone-perigo" type="submit" title="Excluir" aria-label="Excluir <%= procedimento.nome %>">
+                  <svg class="icone"><use href="#i-trash"></use></svg>
+                </button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+      </article>
+    <% } %>
+  </div>
+
+  <%- include('../partials/pagination', { paginacao, filtros }) %>
+<% } else { %>
+  <div class="card anim-revelar">
+    <%- include('../partials/empty', {
+      icone: 'clipboard',
+      titulo: filtros.q ? 'Nenhum procedimento encontrado' : 'Nenhum procedimento cadastrado',
+      texto: filtros.q ? 'Tente outro termo de busca.' : 'Cadastre os serviços oferecidos pela clínica.',
+      acao: filtros.q ? null : { href: '/procedimentos/novo', label: 'Cadastrar procedimento' }
+    }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

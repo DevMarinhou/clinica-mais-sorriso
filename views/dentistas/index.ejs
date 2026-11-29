@@ -1,0 +1,100 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Equipe</span>
+    <h2>Dentistas <span class="contagem"><%= paginacao.total %></span></h2>
+    <p>Profissionais, especialidades e agenda de cada dentista.</p>
+  </div>
+  <% if (usuario.perfil === 'admin') { %>
+    <a class="btn btn-primario" href="/dentistas/novo">
+      <svg class="icone"><use href="#i-user-plus"></use></svg>
+      Novo dentista
+    </a>
+  <% } %>
+</div>
+
+<form class="barra-filtros anim-revelar" method="get" action="/dentistas">
+  <label class="busca-campo">
+    <svg class="icone"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nome, CRO ou especialidade" aria-label="Buscar dentistas" autocomplete="off">
+  </label>
+  <label class="select-campo">
+    <span class="sr-only">Filtrar por status</span>
+    <select name="ativo" data-auto-enviar>
+      <option value="" <%= filtros.ativo === '' ? 'selected' : '' %>>Todos os status</option>
+      <option value="1" <%= filtros.ativo === '1' ? 'selected' : '' %>>Somente ativos</option>
+      <option value="0" <%= filtros.ativo === '0' ? 'selected' : '' %>>Somente inativos</option>
+    </select>
+  </label>
+  <button class="btn btn-fantasma" type="submit">Filtrar</button>
+  <% if (filtros.q || filtros.ativo !== '') { %>
+    <a class="btn btn-limpar" href="/dentistas">Limpar</a>
+  <% } %>
+</form>
+
+<% if (dentistas.length) { %>
+  <div class="cards-grid cards-grid-3">
+    <% for (const dentista of dentistas) { %>
+      <article class="card dentista-card anim-revelar">
+        <div class="dentista-topo">
+          <span class="avatar avatar-lg <%= corAvatar(dentista.id) %>"><%= iniciais(dentista.nome) %></span>
+          <span class="badge badge-<%= Number(dentista.ativo) === 1 ? 'sucesso' : 'neutro' %>">
+            <%= Number(dentista.ativo) === 1 ? 'Ativo' : 'Inativo' %>
+          </span>
+        </div>
+
+        <h3><a href="/dentistas/<%= dentista.id %>"><%= dentista.nome %></a></h3>
+        <p class="dentista-especialidade"><%= dentista.especialidade || 'Clínico geral' %></p>
+
+        <dl class="dentista-meta">
+          <div>
+            <dt>CRO</dt>
+            <dd><%= dentista.cro %></dd>
+          </div>
+          <div>
+            <dt>Próximas</dt>
+            <dd><%= dentista.proximas %></dd>
+          </div>
+          <div>
+            <dt>Atendimentos</dt>
+            <dd><%= dentista.total_consultas %></dd>
+          </div>
+        </dl>
+
+        <div class="card-acoes">
+          <a class="btn btn-fantasma btn-pequeno" href="/dentistas/<%= dentista.id %>">
+            <svg class="icone"><use href="#i-eye"></use></svg>
+            Ver agenda
+          </a>
+          <% if (usuario.perfil === 'admin') { %>
+            <a class="btn-icone" href="/dentistas/<%= dentista.id %>/editar" title="Editar" aria-label="Editar <%= dentista.nome %>">
+              <svg class="icone"><use href="#i-edit"></use></svg>
+            </a>
+            <% if (Number(dentista.total_consultas) === 0) { %>
+              <form action="/dentistas/<%= dentista.id %>/excluir" method="post" data-confirm="Excluir o dentista <%= dentista.nome %>?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn-icone btn-icone-perigo" type="submit" title="Excluir" aria-label="Excluir <%= dentista.nome %>">
+                  <svg class="icone"><use href="#i-trash"></use></svg>
+                </button>
+              </form>
+            <% } %>
+          <% } %>
+        </div>
+      </article>
+    <% } %>
+  </div>
+
+  <%- include('../partials/pagination', { paginacao, filtros }) %>
+<% } else { %>
+  <div class="card anim-revelar">
+    <%- include('../partials/empty', {
+      icone: 'tooth',
+      titulo: filtros.q || filtros.ativo !== '' ? 'Nenhum dentista encontrado' : 'Nenhum dentista cadastrado',
+      texto: filtros.q || filtros.ativo !== '' ? 'Ajuste os filtros e tente novamente.' : 'Cadastre o primeiro profissional da equipe.',
+      acao: filtros.q || filtros.ativo !== '' ? null : { href: '/dentistas/novo', label: 'Cadastrar dentista' }
+    }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

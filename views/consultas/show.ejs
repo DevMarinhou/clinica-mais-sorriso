@@ -1,0 +1,171 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="/consultas">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      Voltar para a agenda
+    </a>
+    <span class="pagina-sobretitulo">Consulta #<%= consulta.id %></span>
+    <h2><%= consulta.paciente %></h2>
+    <p><%= formatarData(consulta.data_hora) %> às <%= formatarHora(consulta.data_hora) %> · <%= consulta.procedimento %></p>
+  </div>
+
+  <div class="pagina-acoes">
+    <button class="btn btn-fantasma" type="button" data-imprimir>
+      <svg class="icone"><use href="#i-print"></use></svg>
+      Imprimir
+    </button>
+    <% if (podeGerenciarConsultas) { %>
+      <a class="btn btn-primario" href="/consultas/<%= consulta.id %>/editar">
+        <svg class="icone"><use href="#i-edit"></use></svg>
+        Editar
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<div class="consulta-detalhe-grid">
+  <section class="card consulta-detalhe anim-revelar">
+    <div class="consulta-detalhe-topo">
+      <div class="consulta-detalhe-data">
+        <span class="consulta-detalhe-dia"><%= String(consulta.data_hora).slice(8, 10) %></span>
+        <span class="consulta-detalhe-mes"><%= diaSemana(consulta.data_hora).slice(0, 3) %></span>
+      </div>
+      <div>
+        <span class="badge badge-<%= statusInfo(consulta.status).classe %>"><%= statusInfo(consulta.status).label %></span>
+        <h3><%= formatarData(consulta.data_hora) %> · <%= formatarHora(consulta.data_hora) %></h3>
+        <p><%= consulta.duracao_minutos %> minutos · <%= formatarMoeda(consulta.preco) %></p>
+      </div>
+    </div>
+
+    <div class="consulta-detalhe-secoes">
+      <div class="detalhe-bloco">
+        <span class="detalhe-rotulo"><svg class="icone"><use href="#i-user"></use></svg> Paciente</span>
+        <a class="pessoa" href="/pacientes/<%= consulta.paciente_id %>">
+          <span class="avatar <%= corAvatar(consulta.paciente_id) %>"><%= iniciais(consulta.paciente) %></span>
+          <span class="pessoa-info">
+            <strong><%= consulta.paciente %></strong>
+            <small><%= consulta.paciente_cpf %> · <%= idade(consulta.data_nascimento) ?? '—' %> anos</small>
+          </span>
+        </a>
+        <div class="detalhe-contatos">
+          <span><svg class="icone"><use href="#i-phone"></use></svg> <%= consulta.paciente_telefone || '—' %></span>
+          <span><svg class="icone"><use href="#i-mail"></use></svg> <%= consulta.paciente_email || '—' %></span>
+        </div>
+      </div>
+
+      <div class="detalhe-bloco">
+        <span class="detalhe-rotulo"><svg class="icone"><use href="#i-tooth"></use></svg> Dentista</span>
+        <a class="pessoa" href="/dentistas/<%= consulta.dentista_id %>">
+          <span class="avatar <%= corAvatar(consulta.dentista_id) %>"><%= iniciais(consulta.dentista) %></span>
+          <span class="pessoa-info">
+            <strong><%= consulta.dentista %></strong>
+            <small><%= consulta.cro %><%= consulta.especialidade ? ` · ${consulta.especialidade}` : '' %></small>
+          </span>
+        </a>
+      </div>
+
+      <div class="detalhe-bloco">
+        <span class="detalhe-rotulo"><svg class="icone"><use href="#i-clipboard"></use></svg> Procedimento</span>
+        <div class="detalhe-procedimento">
+          <strong><%= consulta.procedimento %></strong>
+          <span><%= consulta.descricao || 'Sem descrição cadastrada.' %></span>
+          <small><%= consulta.duracao_minutos %> minutos · <%= formatarMoeda(consulta.preco) %></small>
+        </div>
+      </div>
+
+      <% if (consulta.observacoes) { %>
+        <div class="detalhe-bloco detalhe-bloco-largo">
+          <span class="detalhe-rotulo"><svg class="icone"><use href="#i-info"></use></svg> Observações</span>
+          <p class="detalhe-observacoes"><%= consulta.observacoes %></p>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="consulta-detalhe-rodape">
+      <span>Criada em <%= formatarDataHora(consulta.criado_em) %></span>
+    </div>
+  </section>
+
+  <aside class="consulta-lateral">
+    <section class="card acoes-card anim-revelar">
+      <span class="card-sobretitulo">Ações</span>
+      <h3>Atualizar atendimento</h3>
+
+      <% if (podeGerenciarConsultas) { %>
+        <div class="acoes-status">
+          <% if (consulta.status === 'agendada') { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="confirmada">
+              <button class="btn btn-primario btn-bloco" type="submit"><svg class="icone"><use href="#i-check"></use></svg> Confirmar presença</button>
+            </form>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="em_andamento">
+              <button class="btn btn-fantasma btn-bloco" type="submit"><svg class="icone"><use href="#i-clock"></use></svg> Iniciar atendimento</button>
+            </form>
+          <% } else if (consulta.status === 'confirmada') { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="em_andamento">
+              <button class="btn btn-primario btn-bloco" type="submit"><svg class="icone"><use href="#i-clock"></use></svg> Iniciar atendimento</button>
+            </form>
+          <% } else if (consulta.status === 'em_andamento') { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="concluida">
+              <button class="btn btn-sucesso btn-bloco" type="submit"><svg class="icone"><use href="#i-check-circle"></use></svg> Concluir atendimento</button>
+            </form>
+          <% } else if (consulta.status === 'concluida') { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="confirmada">
+              <button class="btn btn-fantasma btn-bloco" type="submit"><svg class="icone"><use href="#i-refresh"></use></svg> Reabrir consulta</button>
+            </form>
+          <% } else if (consulta.status === 'cancelada') { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="agendada">
+              <button class="btn btn-fantasma btn-bloco" type="submit"><svg class="icone"><use href="#i-refresh"></use></svg> Reabrir consulta</button>
+            </form>
+          <% } %>
+
+          <% if (['agendada', 'confirmada'].includes(consulta.status)) { %>
+            <form action="/consultas/<%= consulta.id %>/status" method="post" data-confirm="Cancelar esta consulta?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="cancelada">
+              <button class="btn btn-perigo-suave btn-bloco" type="submit"><svg class="icone"><use href="#i-x-circle"></use></svg> Cancelar consulta</button>
+            </form>
+          <% } %>
+        </div>
+      <% } else { %>
+        <p class="texto-suave">Seu perfil tem acesso somente para consulta.</p>
+      <% } %>
+    </section>
+
+    <section class="card info-card anim-revelar">
+      <span class="card-sobretitulo">Pagamento</span>
+      <div class="info-valor"><%= formatarMoeda(consulta.preco) %></div>
+      <p class="texto-suave">Valor do procedimento no catálogo. Ajustes financeiros são feitos no relatório.</p>
+      <a class="link-suave" href="/relatorios">Abrir relatórios <svg class="icone"><use href="#i-arrow-right"></use></svg></a>
+    </section>
+
+    <% if (podeGerenciarConsultas) { %>
+      <section class="card zona-perigo-card anim-revelar">
+        <strong>Excluir registro</strong>
+        <p>Remove a consulta definitivamente do histórico.</p>
+        <form action="/consultas/<%= consulta.id %>/excluir" method="post" data-confirm="Excluir a consulta #<%= consulta.id %>? Esta ação não pode ser desfeita.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-perigo btn-bloco btn-pequeno" type="submit">
+            <svg class="icone"><use href="#i-trash"></use></svg>
+            Excluir consulta
+          </button>
+        </form>
+      </section>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('../partials/footer') %>

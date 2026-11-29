@@ -1,0 +1,127 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Minha conta</span>
+    <h2>Meu perfil</h2>
+    <p>Atualize seu nome de exibição e mantenha sua senha segura.</p>
+  </div>
+</div>
+
+<div class="perfil-grid">
+  <section class="card perfil-card anim-revelar">
+    <div class="perfil-topo">
+      <span class="avatar avatar-xl <%= corAvatar(usuario.id) %>"><%= iniciais(usuario.nome_completo) %></span>
+      <h3><%= usuario.nome_completo %></h3>
+      <code class="codigo">@<%= usuario.nome_usuario %></code>
+      <span class="badge badge-<%= perfilInfo(usuario.perfil).classe %>"><%= perfilInfo(usuario.perfil).label %></span>
+    </div>
+
+    <dl class="ficha-dados">
+      <div>
+        <dt><svg class="icone"><use href="#i-user"></use></svg> Nome de exibição</dt>
+        <dd><%= usuario.nome_completo %></dd>
+      </div>
+      <div>
+        <dt><svg class="icone"><use href="#i-id"></use></svg> Usuário</dt>
+        <dd><%= usuario.nome_usuario %></dd>
+      </div>
+      <div>
+        <dt><svg class="icone"><use href="#i-shield"></use></svg> Permissão</dt>
+        <dd><%= perfilInfo(usuario.perfil).label %></dd>
+      </div>
+    </dl>
+
+    <div class="dica-caixa dica-caixa-compacta">
+      <span class="dica-icone"><svg class="icone"><use href="#i-lock"></use></svg></span>
+      <div>
+        <strong>Sua senha é protegida</strong>
+        <p>As senhas são armazenadas com hash scrypt e nunca aparecem no sistema.</p>
+      </div>
+    </div>
+  </section>
+
+  <form class="formulario card anim-revelar" method="post" action="/perfil" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <% if (Object.keys(erros).length) { %>
+      <div class="alerta alerta-erro" role="alert">
+        <svg class="icone"><use href="#i-alert"></use></svg>
+        <span>Corrija os campos destacados antes de salvar.</span>
+      </div>
+    <% } %>
+
+    <section class="form-secao">
+      <div class="form-secao-topo">
+        <span class="secao-icone"><svg class="icone"><use href="#i-user"></use></svg></span>
+        <div>
+          <h3>Dados da conta</h3>
+          <p>O nome de exibição aparece no painel e nos registros.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="campo campo-largo">
+          <span class="campo-rotulo">Nome completo <span class="obrigatorio">*</span></span>
+          <input class="<%= erros.nome_completo ? 'invalido' : '' %>" type="text" name="nome_completo" value="<%= valores.nome_completo || '' %>" maxlength="100" required autocomplete="name" <%= erros.nome_completo ? 'aria-invalid="true"' : '' %>>
+          <% if (erros.nome_completo) { %><span class="campo-erro"><%= erros.nome_completo %></span><% } %>
+        </label>
+      </div>
+    </section>
+
+    <section class="form-secao">
+      <div class="form-secao-topo">
+        <span class="secao-icone"><svg class="icone"><use href="#i-lock"></use></svg></span>
+        <div>
+          <h3>Trocar senha</h3>
+          <p>Preencha apenas se quiser definir uma nova senha.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="campo campo-largo">
+          <span class="campo-rotulo">Senha atual</span>
+          <span class="campo-controle">
+            <input class="<%= erros.senha_atual ? 'invalido' : '' %>" type="password" name="senha_atual" id="senha-atual" autocomplete="current-password" placeholder="••••••••" <%= erros.senha_atual ? 'aria-invalid="true"' : '' %>>
+            <button class="campo-acao" type="button" data-toggle-senha="senha-atual" aria-label="Mostrar senha atual">
+              <svg class="icone"><use href="#i-eye"></use></svg>
+            </button>
+          </span>
+          <% if (erros.senha_atual) { %><span class="campo-erro"><%= erros.senha_atual %></span><% } %>
+        </label>
+
+        <label class="campo">
+          <span class="campo-rotulo">Nova senha</span>
+          <span class="campo-controle">
+            <input class="<%= erros.nova_senha ? 'invalido' : '' %>" type="password" name="nova_senha" id="nova-senha" autocomplete="new-password" minlength="6" maxlength="72" placeholder="Mínimo 6 caracteres" <%= erros.nova_senha ? 'aria-invalid="true"' : '' %>>
+            <button class="campo-acao" type="button" data-toggle-senha="nova-senha" aria-label="Mostrar nova senha">
+              <svg class="icone"><use href="#i-eye"></use></svg>
+            </button>
+          </span>
+          <% if (erros.nova_senha) { %><span class="campo-erro"><%= erros.nova_senha %></span><% } %>
+        </label>
+
+        <label class="campo">
+          <span class="campo-rotulo">Confirmar nova senha</span>
+          <span class="campo-controle">
+            <input class="<%= erros.confirmar_senha ? 'invalido' : '' %>" type="password" name="confirmar_senha" id="confirmar-senha" autocomplete="new-password" minlength="6" maxlength="72" placeholder="Repita a nova senha" <%= erros.confirmar_senha ? 'aria-invalid="true"' : '' %>>
+            <button class="campo-acao" type="button" data-toggle-senha="confirmar-senha" aria-label="Mostrar confirmação">
+              <svg class="icone"><use href="#i-eye"></use></svg>
+            </button>
+          </span>
+          <% if (erros.confirmar_senha) { %><span class="campo-erro"><%= erros.confirmar_senha %></span><% } %>
+        </label>
+      </div>
+    </section>
+
+    <div class="form-acoes">
+      <a class="btn btn-fantasma" href="/painel">Voltar ao painel</a>
+      <button class="btn btn-primario" type="submit">
+        <svg class="icone"><use href="#i-check"></use></svg>
+        Salvar perfil
+      </button>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

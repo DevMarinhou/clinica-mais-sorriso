@@ -1,0 +1,261 @@
+# Clínica Sorriso
+
+Sistema de gestão para clínica odontológica desenvolvido para o projeto final de
+**Redes II**. Aplicação **Node.js + MySQL**, interface server-rendered com EJS,
+pensada para a rotina de recepção, dentistas e financeiro.
+
+> Projeto acadêmico. Os dados de demonstração são fictícios.
+>
+> Repositório: <https://github.com/DevMarinhou/clinica-odontologica-node>
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Runtime | Node.js 20+ (testado com 24 LTS) |
+| Servidor HTTP | Express 4 |
+| Views | EJS (server-side) |
+| Banco | MySQL 8.x (`mysql2/promise`) |
+| Sessão | `express-session` (cookie `clinica.sid`) |
+| Segurança | scrypt, CSRF, Helmet, rate limit, perfis de acesso |
+| Front-end | HTML, CSS e JavaScript puro (sem build) |
+| Proxy | Nginx com TLS na porta **8443** |
+
+## Funcionalidades
+
+- **Painel** com KPIs (pacientes, consultas do dia, confirmações pendentes,
+  faturamento do mês), agenda do dia, próximos agendamentos, distribuição por
+  status, receita dos últimos 6 meses e pacientes recentes.
+- **Pacientes** com busca por nome/CPF/telefone/e-mail, validação de CPF nos
+  dígitos verificadores, máscaras, ficha com histórico e próximo atendimento.
+- **Dentistas** com CRO único, especialidade, ativação/desativação e agenda.
+- **Procedimentos** com preço em `DECIMAL(10,2)`, duração e descrição.
+- **Consultas** com filtros por visão (hoje, próximas, todas, concluídas,
+  canceladas), dentista e data; criação/edição com **detecção de conflito** para
+  dentista e paciente considerando a duração dos procedimentos; mudança rápida de
+  status.
+- **Relatórios** por período, receita por procedimento e por dentista, status,
+  ticket médio e **exportação CSV**.
+- **Usuários** (somente admin) com perfis `admin`, `recepcao`, `dentista` e
+  `financeiro`, ativação/desativação e troca de senha no próprio perfil.
+- **UX**: layout responsivo, sidebar, animações discretas, contadores, toasts,
+  diálogo de confirmação, máscaras, resumo dinâmico do agendamento, respeito a
+  `prefers-reduced-motion`, navegação por teclado e versão para impressão.
+- **Operação**: `/api/health` com status do banco, logs de requisição para o
+  `journalctl`, encerramento gracioso e verificação do MySQL na inicialização.
+
+## Contas de demonstração
+
+Todos os usuários do seed usam a senha **`senha123`**.
+
+> O bloco de credenciais na tela de login aparece quando
+> `SHOW_DEMO_CREDENTIALS=true` (padrão em desenvolvimento). Em produção, deixe
+> `false` e use `true` apenas durante a apresentação.
+
+| Login | Perfil | Acesso |
+|---|---|---|
+| `admin` | Administrador | tudo |
+| `marina.recep` | Recepção | pacientes, agenda, relatórios |
+| `carlos.recep` | Recepção | pacientes, agenda, relatórios |
+| `dra.ana` | Dentista | painel, agenda, fichas, relatórios |
+| `financeiro` | Financeiro | painel, procedimentos, relatórios |
+
+## Estrutura do projeto
+
+```
+clinica-odontologica-node/
+├─ src/
+│  ├─ routes/            # auth, painel, pacientes, dentistas, procedimentos,
+│  │                     # consultas, usuarios, relatorios, api
+│  ├─ agenda.js          # detecção de conflito de horários
+│  ├─ auth.js            # scrypt, sessão, permissões
+│  ├─ config.js          # variáveis de ambiente
+│  ├─ db.js              # pool MySQL e helpers
+│  ├─ helpers.js         # validações, máscaras, formatação, paginação
+│  ├─ security.js        # CSRF, rate limit, Helmet, logs, erros
+│  └─ server.js          # bootstrap do Express
+├─ views/                # EJS (partials, auth, painel, cadastros, erros)
+├─ public/
+│  ├─ css/               # design system, layout, dashboard, páginas, login,
+│  │                     # responsivo
+│  ├─ js/app.js          # menu, toasts, máscaras, contadores, resumo, diálogo
+│  └─ img/favicon.svg
+├─ database/
+│  ├─ 00_usuario.sql     # usuário da aplicação
+│  ├─ 01_schema.sql      # banco + 5 tabelas + FKs + índices
+│  ├─ 02_seed.sql        # dados de demonstração (datas relativas a hoje)
+│  └─ DER.md             # modelo entidade-relacionamento
+├─ deploy/
+│  ├─ nginx-clinica.conf # proxy HTTPS 8443
+│  └─ clinica.service    # serviço systemd
+├─ docs/
+│  ├─ PASSO-A-PASSO-VM.md # runbook copiável, na ordem de execução
+│  ├─ IMPLANTACAO-AWS.md  # arquitetura e decisões das 3 VMs
+│  ├─ RELATORIO.md        # relatório do projeto e uso de IA
+│  └─ CHECKLIST-APRESENTACAO.md
+├─ scripts/smoke.mjs     # teste de fumaça (31 verificações)
+├─ .env.example
+└─ package.json
+```
+
+## Rodando localmente
+
+### Pré-requisitos
+
+- Node.js 20 ou superior
+- MySQL 8.x em execução
+- Git (opcional)
+
+### 1. Banco de dados
+
+No terminal (cmd, Git Bash ou terminal do Linux), dentro do projeto:
+
+```bash
+mysql --default-character-set=utf8mb4 -u root -p < database/01_schema.sql
+mysql --default-character-set=utf8mb4 -u root -p < database/00_usuario.sql
+mysql --default-character-set=utf8mb4 -u root -p < database/02_seed.sql
+```
+
+> No **PowerShell**, a redireção `<` não funciona e pode corromper acentos. Use
+> `cmd /c "mysql --default-character-set=utf8mb4 -u root -p < database\01_schema.sql"`
+> ou execute os scripts pelo MySQL Workbench, na ordem 01 → 00 → 02.
+
+Isso cria o banco `clinica_odontologica`, o usuário `clinica_app` e os dados de
+demonstração. O script `00_usuario.sql` cria o usuário para `10.0.1.%`,
+`localhost` e `127.0.0.1` — troque a senha antes de publicar.
+
+### 2. Dependências e configuração
+
+```bash
+npm install
+```
+
+Copie `.env.example` para `.env` e ajuste para o ambiente local:
+
+```ini
+NODE_ENV=development
+HOST=127.0.0.1
+PORT=3000
+
+APP_NAME=Clínica Sorriso
+APP_URL=http://localhost:3000
+SHOW_DEMO_CREDENTIALS=true
+
+SESSION_SECRET=uma-chave-aleatoria-com-pelo-menos-32-caracteres
+COOKIE_SECURE=false
+TRUST_PROXY=false
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=clinica_app
+DB_PASSWORD=ClinicaSorriso@2026
+DB_NAME=clinica_odontologica
+DB_CONNECTION_LIMIT=10
+
+TZ=America/Araguaina
+```
+
+> No Windows com PowerShell, use `npm.cmd install` e `npm.cmd start` caso a
+> política de execução bloqueie o `npm.ps1`.
+
+### 3. Subir a aplicação
+
+```bash
+npm start
+```
+
+Acesse **http://localhost:3000** e entre com `admin` / `senha123`.
+
+Modo desenvolvimento com reload:
+
+```bash
+npm run dev
+```
+
+### 4. Teste de fumaça
+
+Com o servidor rodando em outro terminal:
+
+```bash
+npm run smoke
+```
+
+O script valida login, CSRF, permissões por perfil, páginas principais, health
+check, CSV, validação de CPF, cadastro/exclusão de paciente, conflito de agenda e
+logout. São **31 verificações**.
+
+Variáveis opcionais:
+
+```bash
+SMOKE_URL=http://localhost:3000 SMOKE_USUARIO=admin SMOKE_SENHA=senha123 npm run smoke
+```
+
+## Rotas principais
+
+| Rota | Método | Quem acessa |
+|---|---|---|
+| `/login`, `/logout` | GET/POST | público / sessão |
+| `/painel` | GET | todos autenticados |
+| `/perfil` | GET/POST | todos autenticados |
+| `/pacientes` | GET | todos autenticados |
+| `/pacientes/novo`, `/:id/editar`, `/:id/excluir` | GET/POST | admin, recepção |
+| `/dentistas` | GET | todos autenticados |
+| `/dentistas/novo`, `/:id/editar`, `/:id/excluir` | GET/POST | admin |
+| `/procedimentos` | GET | todos autenticados |
+| `/procedimentos/novo`, `/:id/editar`, `/:id/excluir` | GET/POST | admin, financeiro |
+| `/consultas` | GET | todos autenticados |
+| `/consultas/nova`, `/:id/editar`, `/:id/status`, `/:id/excluir` | GET/POST | admin, recepção |
+| `/relatorios` | GET | todos autenticados |
+| `/relatorios/exportar.csv` | GET | todos autenticados |
+| `/usuarios` e edição | GET/POST | admin |
+| `/api/health` | GET | público (status técnico) |
+
+## Segurança implementada
+
+- Senhas com **scrypt** (`scrypt$salt$hash`), salt aleatório por usuário.
+- **CSRF** em todos os formulários POST, com token por sessão.
+- **Rate limit** no login (8 tentativas / 15 min por IP).
+- **Helmet** com CSP, `frame-ancestors 'none'`, `nosniff` e HSTS em produção.
+- Sessão `httpOnly`, `sameSite=lax`, `secure` em produção, expiração de 8 h.
+- **Perfis de acesso** verificados no servidor, não apenas no menu.
+- Consultas SQL **parametrizadas** (`?`) em todas as rotas.
+- Validação e normalização de CPF, telefone, e-mail, datas e valores.
+- FKs com `ON DELETE RESTRICT` preservam o histórico.
+- Logs de requisição com IP, `X-Forwarded-For`, protocolo, status e duração.
+- `Cache-Control: no-store` nas páginas autenticadas.
+
+## Deploy
+
+O roteiro operacional, com os comandos na ordem de execução, está em
+[`docs/PASSO-A-PASSO-VM.md`](docs/PASSO-A-PASSO-VM.md). A arquitetura e as
+decisões das três VMs AWS estão em
+[`docs/IMPLANTACAO-AWS.md`](docs/IMPLANTACAO-AWS.md):
+
+- VM01 MySQL em `10.0.1.10`, acessível apenas pela VM03.
+- VM02 Nginx em `10.0.1.20`, HTTPS **8443** com certificado Let's Encrypt.
+- VM03 Node em `10.0.1.30`, porta **3000** acessível apenas pela VM02.
+- Security Groups por referência, UFW, systemd, backup e checklist de segurança.
+
+Arquivos prontos:
+
+- [`deploy/nginx-clinica.conf`](deploy/nginx-clinica.conf)
+- [`deploy/clinica.service`](deploy/clinica.service)
+
+## Documentação
+
+- [`docs/RELATORIO.md`](docs/RELATORIO.md) — relatório técnico e uso de IA.
+- [`docs/PASSO-A-PASSO-VM.md`](docs/PASSO-A-PASSO-VM.md) — runbook de
+  implantação, do Windows até o HTTPS na 8443.
+- [`docs/IMPLANTACAO-AWS.md`](docs/IMPLANTACAO-AWS.md) — arquitetura e
+  justificativas.
+- [`docs/CHECKLIST-APRESENTACAO.md`](docs/CHECKLIST-APRESENTACAO.md) — roteiro
+  de demonstração e perguntas prováveis.
+- [`database/DER.md`](database/DER.md) — modelo de dados.
+
+## Contexto acadêmico
+
+Projeto desenvolvido para a disciplina **Redes II**, com base no projeto
+Clínica Odontológica. Requisitos atendidos: três VMs Ubuntu Server 26.04 na mesma
+VPC, sem containers, Nginx instalado diretamente, aplicação em porta interna,
+HTTPS externo na TCP **8443**, domínio próprio com TLS válido, tráfego interno por
+IPs privados e SSH sem dependência de IP fixo.

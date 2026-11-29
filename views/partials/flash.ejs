@@ -1,0 +1,13 @@
+<% if (flash && flash.mensagem) {
+  const tipo = flash.tipo || 'info';
+  const icone = tipo === 'sucesso' ? 'check-circle' : tipo === 'erro' ? 'x-circle' : tipo === 'aviso' ? 'alert' : 'info';
+%>
+<div class="toast toast-<%= tipo %>" role="status" aria-live="polite" data-toast>
+  <span class="toast-icone"><svg class="icone"><use href="#i-<%= icone %>"></use></svg></span>
+  <span class="toast-texto"><%= flash.mensagem %></span>
+  <button class="toast-fechar" type="button" data-fechar-toast aria-label="Fechar aviso">
+    <svg class="icone"><use href="#i-x"></use></svg>
+  </button>
+  <span class="toast-progresso" aria-hidden="true"></span>
+</div>
+<% } %>

@@ -1,0 +1,7 @@
+<%- include('../partials/erro-pagina', {
+  codigo: 404,
+  titulo: 'Página não encontrada',
+  mensagem: mensagem || 'O endereço que você tentou abrir não existe ou foi movido.',
+  icone: 'search',
+  detalhe: typeof detalhe !== 'undefined' ? detalhe : null
+}) %>

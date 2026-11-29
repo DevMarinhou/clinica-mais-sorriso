@@ -1,0 +1,154 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="<%= modo === 'editar' ? `/consultas/${consulta.id}` : '/consultas' %>">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      <%= modo === 'editar' ? 'Voltar para a consulta' : 'Voltar para a agenda' %>
+    </a>
+    <span class="pagina-sobretitulo"><%= modo === 'editar' ? 'Edição' : 'Novo agendamento' %></span>
+    <h2><%= modo === 'editar' ? `Consulta #${consulta.id}` : 'Reservar horário' %></h2>
+    <p>O sistema valida automaticamente conflitos de agenda.</p>
+  </div>
+</div>
+
+<% if (Object.keys(erros).length) { %>
+  <div class="alerta alerta-erro anim-revelar" role="alert">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>Não foi possível salvar. Confira os campos destacados.</span>
+  </div>
+<% } %>
+
+<% if (!listas.pacientes.length || !listas.dentistas.length || !listas.procedimentos.length) { %>
+  <div class="alerta alerta-aviso anim-revelar">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>
+      Para agendar, é preciso ter pelo menos um paciente, um dentista ativo e um procedimento cadastrados.
+      <a href="/pacientes/novo">Cadastrar paciente</a> · <a href="/dentistas/novo">Cadastrar dentista</a> · <a href="/procedimentos/novo">Cadastrar procedimento</a>
+    </span>
+  </div>
+<% } %>
+
+<div class="form-layout">
+  <form class="formulario card anim-revelar" method="post" action="<%= modo === 'editar' ? `/consultas/${consulta.id}` : '/consultas' %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <section class="form-secao">
+      <div class="form-secao-topo">
+        <span class="secao-icone"><svg class="icone"><use href="#i-calendar-plus"></use></svg></span>
+        <div>
+          <h3>Quem e quando</h3>
+          <p>Selecione o paciente, o profissional e o horário.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <label class="campo campo-largo">
+          <span class="campo-rotulo">Paciente <span class="obrigatorio">*</span></span>
+          <select class="<%= erros.paciente_id ? 'invalido' : '' %>" name="paciente_id" required <%= erros.paciente_id ? 'aria-invalid="true"' : '' %>>
+            <option value="">Selecione o paciente</option>
+            <% for (const paciente of listas.pacientes) { %>
+              <option value="<%= paciente.id %>" data-nome="<%= paciente.nome %>" <%= Number(valores.paciente_id) === paciente.id ? 'selected' : '' %>><%= paciente.nome %> — <%= paciente.cpf %></option>
+            <% } %>
+          </select>
+          <% if (erros.paciente_id) { %><span class="campo-erro"><%= erros.paciente_id %></span><% } %>
+        </label>
+
+        <label class="campo">
+          <span class="campo-rotulo">Dentista <span class="obrigatorio">*</span></span>
+          <select class="<%= erros.dentista_id ? 'invalido' : '' %>" name="dentista_id" required <%= erros.dentista_id ? 'aria-invalid="true"' : '' %>>
+            <option value="">Selecione o dentista</option>
+            <% for (const dentista of listas.dentistas) { %>
+              <option value="<%= dentista.id %>" data-nome="<%= dentista.nome %>" <%= Number(dentista.ativo) !== 1 && Number(valores.dentista_id) !== dentista.id ? 'disabled' : '' %> <%= Number(valores.dentista_id) === dentista.id ? 'selected' : '' %>>
+                <%= dentista.nome %><%= dentista.especialidade ? ` — ${dentista.especialidade}` : '' %><%= Number(dentista.ativo) !== 1 ? ' (inativo)' : '' %>
+              </option>
+            <% } %>
+          </select>
+          <% if (erros.dentista_id) { %><span class="campo-erro"><%= erros.dentista_id %></span><% } %>
+        </label>
+
+        <label class="campo">
+          <span class="campo-rotulo">Procedimento <span class="obrigatorio">*</span></span>
+          <select class="<%= erros.procedimento_id ? 'invalido' : '' %>" name="procedimento_id" required data-procedimento <%= erros.procedimento_id ? 'aria-invalid="true"' : '' %>>
+            <option value="">Selecione o procedimento</option>
+            <% for (const procedimento of listas.procedimentos) { %>
+              <option value="<%= procedimento.id %>" data-nome="<%= procedimento.nome %>" data-preco="<%= procedimento.preco %>" data-duracao="<%= procedimento.duracao_minutos %>" <%= Number(valores.procedimento_id) === procedimento.id ? 'selected' : '' %>>
+                <%= procedimento.nome %> — <%= formatarMoeda(procedimento.preco) %> · <%= procedimento.duracao_minutos %> min
+              </option>
+            <% } %>
+          </select>
+          <% if (erros.procedimento_id) { %><span class="campo-erro"><%= erros.procedimento_id %></span><% } %>
+        </label>
+
+        <label class="campo">
+          <span class="campo-rotulo">Data e hora <span class="obrigatorio">*</span></span>
+          <input class="<%= erros.data_hora ? 'invalido' : '' %>" type="datetime-local" name="data_hora" value="<%= valores.data_hora || '' %>" required data-hora-consulta <%= erros.data_hora ? 'aria-invalid="true"' : '' %>>
+          <% if (erros.data_hora) { %><span class="campo-erro"><%= erros.data_hora %></span><% } %>
+        </label>
+
+        <% if (modo === 'editar') { %>
+          <label class="campo">
+            <span class="campo-rotulo">Status</span>
+            <select name="status">
+              <% for (const status of statusOpcoes) { %>
+                <option value="<%= status.valor %>" <%= valores.status === status.valor ? 'selected' : '' %>><%= status.label %></option>
+              <% } %>
+            </select>
+          </label>
+        <% } %>
+
+        <label class="campo campo-largo">
+          <span class="campo-rotulo">Observações</span>
+          <textarea class="<%= erros.observacoes ? 'invalido' : '' %>" name="observacoes" rows="3" maxlength="255" placeholder="Ex.: paciente pediu confirmação por WhatsApp." <%= erros.observacoes ? 'aria-invalid="true"' : '' %>><%= valores.observacoes || '' %></textarea>
+          <% if (erros.observacoes) { %><span class="campo-erro"><%= erros.observacoes %></span><% } %>
+        </label>
+      </div>
+    </section>
+
+    <div class="form-acoes">
+      <a class="btn btn-fantasma" href="<%= modo === 'editar' ? `/consultas/${consulta.id}` : '/consultas' %>">Cancelar</a>
+      <button class="btn btn-primario" type="submit" <%= (!listas.pacientes.length || !listas.dentistas.length || !listas.procedimentos.length) ? 'disabled' : '' %>>
+        <svg class="icone"><use href="#i-check"></use></svg>
+        <%= modo === 'editar' ? 'Salvar alterações' : 'Confirmar agendamento' %>
+      </button>
+    </div>
+  </form>
+
+  <aside class="resumo-consulta card anim-revelar">
+    <span class="card-sobretitulo">Resumo</span>
+    <h3>Detalhes do agendamento</h3>
+
+    <div class="resumo-linha">
+      <span>Paciente</span>
+      <strong data-resumo-paciente>—</strong>
+    </div>
+    <div class="resumo-linha">
+      <span>Dentista</span>
+      <strong data-resumo-dentista>—</strong>
+    </div>
+    <div class="resumo-linha">
+      <span>Procedimento</span>
+      <strong data-resumo-procedimento>—</strong>
+    </div>
+    <div class="resumo-linha">
+      <span>Duração</span>
+      <strong data-resumo-duracao>—</strong>
+    </div>
+    <div class="resumo-linha">
+      <span>Término previsto</span>
+      <strong data-resumo-termino>—</strong>
+    </div>
+
+    <div class="resumo-total">
+      <span>Valor</span>
+      <strong data-resumo-preco>—</strong>
+    </div>
+
+    <p class="resumo-aviso">
+      <svg class="icone"><use href="#i-shield"></use></svg>
+      O sistema verifica se o dentista ou o paciente já têm outro atendimento no mesmo intervalo.
+    </p>
+  </aside>
+</div>
+
+<%- include('../partials/footer') %>

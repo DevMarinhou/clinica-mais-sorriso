@@ -1,0 +1,97 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Cadastros</span>
+    <h2>Pacientes <span class="contagem"><%= paginacao.total %></span></h2>
+    <p>Consulte a ficha, o histórico e os próximos atendimentos de cada paciente.</p>
+  </div>
+  <% if (['admin', 'recepcao'].includes(usuario.perfil)) { %>
+    <a class="btn btn-primario" href="/pacientes/novo">
+      <svg class="icone"><use href="#i-user-plus"></use></svg>
+      Novo paciente
+    </a>
+  <% } %>
+</div>
+
+<form class="barra-filtros anim-revelar" method="get" action="/pacientes" role="search">
+  <label class="busca-campo">
+    <svg class="icone"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nome, CPF, telefone ou e-mail" aria-label="Buscar pacientes" autocomplete="off">
+  </label>
+  <button class="btn btn-fantasma" type="submit">Buscar</button>
+  <% if (filtros.q) { %>
+    <a class="btn btn-limpar" href="/pacientes">Limpar</a>
+  <% } %>
+</form>
+
+<div class="card tabela-card anim-revelar">
+  <% if (pacientes.length) { %>
+    <div class="tabela-scroll">
+      <table class="tabela tabela-pacientes">
+        <thead>
+          <tr>
+            <th scope="col">Paciente</th>
+            <th scope="col">CPF</th>
+            <th scope="col" class="col-idade">Idade</th>
+            <th scope="col" class="col-contato">Contato</th>
+            <th scope="col">Última consulta</th>
+            <th scope="col">Consultas</th>
+            <th scope="col" class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const paciente of pacientes) { %>
+            <tr>
+              <td data-label="Paciente">
+                <a class="pessoa" href="/pacientes/<%= paciente.id %>">
+                  <span class="avatar <%= corAvatar(paciente.id) %>"><%= iniciais(paciente.nome) %></span>
+                  <span class="pessoa-info">
+                    <strong><%= paciente.nome %></strong>
+                    <small><%= paciente.email || 'Sem e-mail cadastrado' %></small>
+                  </span>
+                </a>
+              </td>
+              <td class="celula-nowrap" data-label="CPF"><%= paciente.cpf %></td>
+              <td class="col-idade" data-label="Idade"><%= idade(paciente.data_nascimento) ?? '—' %> anos</td>
+              <td class="col-contato celula-nowrap" data-label="Contato"><%= paciente.telefone || '—' %></td>
+              <td class="celula-nowrap" data-label="Última consulta"><%= paciente.ultima_consulta ? formatarData(paciente.ultima_consulta) : '—' %></td>
+              <td data-label="Consultas"><span class="pill pill-neutro"><%= paciente.total_consultas %></span></td>
+              <td class="col-acoes" data-label="Ações">
+                <div class="acoes-linha">
+                  <a class="btn-icone" href="/pacientes/<%= paciente.id %>" title="Ver ficha" aria-label="Ver ficha de <%= paciente.nome %>">
+                    <svg class="icone"><use href="#i-eye"></use></svg>
+                  </a>
+                  <% if (['admin', 'recepcao'].includes(usuario.perfil)) { %>
+                    <a class="btn-icone" href="/pacientes/<%= paciente.id %>/editar" title="Editar" aria-label="Editar <%= paciente.nome %>">
+                      <svg class="icone"><use href="#i-edit"></use></svg>
+                    </a>
+                    <% if (Number(paciente.total_consultas) === 0) { %>
+                      <form action="/pacientes/<%= paciente.id %>/excluir" method="post" data-confirm="Excluir o paciente <%= paciente.nome %>? Esta ação não pode ser desfeita.">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn-icone btn-icone-perigo" type="submit" title="Excluir" aria-label="Excluir <%= paciente.nome %>">
+                          <svg class="icone"><use href="#i-trash"></use></svg>
+                        </button>
+                      </form>
+                    <% } %>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../partials/pagination', { paginacao, filtros }) %>
+  <% } else { %>
+    <%- include('../partials/empty', {
+      icone: 'users',
+      titulo: filtros.q ? 'Nenhum paciente encontrado' : 'Nenhum paciente cadastrado',
+      texto: filtros.q ? 'Tente outro nome, CPF ou telefone.' : 'Comece cadastrando o primeiro paciente da clínica.',
+      acao: filtros.q ? null : { href: '/pacientes/novo', label: 'Cadastrar paciente' }
+    }) %>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

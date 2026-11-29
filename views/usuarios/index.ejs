@@ -1,0 +1,102 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Segurança</span>
+    <h2>Usuários <span class="contagem"><%= paginacao.total %></span></h2>
+    <p>Contas de acesso, perfis e permissões do sistema.</p>
+  </div>
+  <a class="btn btn-primario" href="/usuarios/novo">
+    <svg class="icone"><use href="#i-user-plus"></use></svg>
+    Novo usuário
+  </a>
+</div>
+
+<form class="barra-filtros anim-revelar" method="get" action="/usuarios" role="search">
+  <label class="busca-campo">
+    <svg class="icone"><use href="#i-search"></use></svg>
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar por nome ou usuário" aria-label="Buscar usuários" autocomplete="off">
+  </label>
+  <button class="btn btn-fantasma" type="submit">Buscar</button>
+  <% if (filtros.q) { %>
+    <a class="btn btn-limpar" href="/usuarios">Limpar</a>
+  <% } %>
+</form>
+
+<div class="card tabela-card anim-revelar">
+  <% if (usuarios.length) { %>
+    <div class="tabela-scroll">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Usuário</th>
+            <th scope="col">Login</th>
+            <th scope="col">Perfil</th>
+            <th scope="col">Criado em</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="col-acoes">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const conta of usuarios) { %>
+            <tr>
+              <td data-label="Usuário">
+                <span class="pessoa">
+                  <span class="avatar <%= corAvatar(conta.id) %>"><%= iniciais(conta.nome_completo) %></span>
+                  <span class="pessoa-info">
+                    <strong><%= conta.nome_completo %></strong>
+                    <small><%= conta.id === usuario.id ? 'Sua conta' : 'Conta de acesso' %></small>
+                  </span>
+                </span>
+              </td>
+              <td data-label="Login"><code class="codigo"><%= conta.nome_usuario %></code></td>
+              <td data-label="Perfil">
+                <span class="badge badge-<%= perfilInfo(conta.perfil).classe %>"><%= perfilInfo(conta.perfil).label %></span>
+              </td>
+              <td data-label="Criado em"><%= formatarData(conta.criado_em) %></td>
+              <td data-label="Status">
+                <span class="badge badge-<%= Number(conta.ativo) === 1 ? 'sucesso' : 'neutro' %>">
+                  <%= Number(conta.ativo) === 1 ? 'Ativo' : 'Inativo' %>
+                </span>
+              </td>
+              <td class="col-acoes" data-label="Ações">
+                <div class="acoes-linha">
+                  <a class="btn-icone" href="/usuarios/<%= conta.id %>/editar" title="Editar" aria-label="Editar <%= conta.nome_completo %>">
+                    <svg class="icone"><use href="#i-edit"></use></svg>
+                  </a>
+                  <% if (conta.id !== usuario.id) { %>
+                    <form action="/usuarios/<%= conta.id %>/status" method="post" data-confirm="<%= Number(conta.ativo) === 1 ? 'Desativar' : 'Ativar' %> a conta de <%= conta.nome_completo %>?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="btn-icone <%= Number(conta.ativo) === 1 ? 'btn-icone-perigo' : 'btn-icone-sucesso' %>" type="submit" title="<%= Number(conta.ativo) === 1 ? 'Desativar' : 'Ativar' %>" aria-label="<%= Number(conta.ativo) === 1 ? 'Desativar' : 'Ativar' %> <%= conta.nome_completo %>">
+                        <svg class="icone"><use href="<%= Number(conta.ativo) === 1 ? '#i-lock' : '#i-check' %>"></use></svg>
+                      </button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <%- include('../partials/pagination', { paginacao, filtros }) %>
+  <% } else { %>
+    <%- include('../partials/empty', {
+      icone: 'shield',
+      titulo: filtros.q ? 'Nenhum usuário encontrado' : 'Nenhum usuário cadastrado',
+      texto: filtros.q ? 'Tente outro nome ou login.' : 'Crie a primeira conta de acesso.',
+      acao: filtros.q ? null : { href: '/usuarios/novo', label: 'Novo usuário' }
+    }) %>
+  <% } %>
+</div>
+
+<div class="dica-caixa anim-revelar">
+  <span class="dica-icone"><svg class="icone"><use href="#i-shield"></use></svg></span>
+  <div>
+    <strong>Perfis de acesso</strong>
+    <p><strong>Administrador</strong> gerencia tudo. <strong>Recepção</strong> cuida de pacientes e agenda. <strong>Dentista</strong> consulta a própria agenda e fichas. <strong>Financeiro</strong> acessa procedimentos e relatórios.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

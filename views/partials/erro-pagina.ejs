@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= codigo %> · <%= titulo %> · <%= appName %></title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="erro-body">
+  <%- include('icons') %>
+
+  <main class="erro-pagina">
+    <div class="erro-arte" aria-hidden="true">
+      <span class="erro-orbita erro-orbita-1"></span>
+      <span class="erro-orbita erro-orbita-2"></span>
+    </div>
+
+    <div class="erro-card anim-entrada">
+      <a class="marca marca-centro" href="/">
+        <span class="marca-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+        <span class="marca-texto">
+          <strong><%= appName %></strong>
+          <small>Gestão odontológica</small>
+        </span>
+      </a>
+
+      <span class="erro-icone"><svg class="icone"><use href="#i-<%= icone %>"></use></svg></span>
+      <span class="erro-codigo"><%= codigo %></span>
+      <h1><%= titulo %></h1>
+      <p><%= mensagem %></p>
+
+      <% if (typeof detalhe !== 'undefined' && detalhe) { %>
+        <pre class="erro-detalhe"><%= detalhe %></pre>
+      <% } %>
+
+      <div class="erro-acoes">
+        <% if (locals.usuario) { %>
+          <a class="btn btn-primario" href="/painel">
+            <svg class="icone"><use href="#i-painel"></use></svg>
+            Voltar ao painel
+          </a>
+          <a class="btn btn-fantasma" href="/consultas">Abrir agenda</a>
+        <% } else { %>
+          <a class="btn btn-primario" href="/login">
+            <svg class="icone"><use href="#i-arrow-right"></use></svg>
+            Ir para o login
+          </a>
+        <% } %>
+      </div>
+
+      <span class="erro-rodape"><%= appName %> · <%= locals.anoAtual || new Date().getFullYear() %></span>
+    </div>
+  </main>
+</body>
+</html>

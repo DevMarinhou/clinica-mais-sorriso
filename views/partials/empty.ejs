@@ -1,0 +1,11 @@
+<div class="vazio">
+  <span class="vazio-icone"><svg class="icone"><use href="#i-<%= icone || 'search' %>"></use></svg></span>
+  <h3><%= titulo %></h3>
+  <p><%= texto %></p>
+  <% if (typeof acao !== 'undefined' && acao) { %>
+    <a class="btn btn-primario" href="<%= acao.href %>">
+      <svg class="icone"><use href="#i-plus"></use></svg>
+      <%= acao.label %>
+    </a>
+  <% } %>
+</div>

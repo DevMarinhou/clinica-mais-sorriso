@@ -1,0 +1,78 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="/procedimentos">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      Voltar para procedimentos
+    </a>
+    <span class="pagina-sobretitulo"><%= modo === 'editar' ? 'Edição' : 'Novo cadastro' %></span>
+    <h2><%= modo === 'editar' ? procedimento.nome : 'Cadastrar procedimento' %></h2>
+    <p>O valor e a duração são usados no agendamento e nos relatórios.</p>
+  </div>
+</div>
+
+<% if (Object.keys(erros).length) { %>
+  <div class="alerta alerta-erro anim-revelar" role="alert">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>Corrija os campos destacados antes de salvar.</span>
+  </div>
+<% } %>
+
+<form class="formulario card anim-revelar" method="post" action="<%= modo === 'editar' ? `/procedimentos/${procedimento.id}` : '/procedimentos' %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-clipboard"></use></svg></span>
+      <div>
+        <h3>Informações do serviço</h3>
+        <p>Como o procedimento aparece no catálogo e na agenda.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Nome do procedimento <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.nome ? 'invalido' : '' %>" type="text" name="nome" value="<%= valores.nome || '' %>" maxlength="80" required placeholder="Ex.: Profilaxia (limpeza)" <%= erros.nome ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.nome) { %><span class="campo-erro"><%= erros.nome %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Preço (R$) <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.preco ? 'invalido' : '' %>" type="number" name="preco" value="<%= valores.preco ?? '' %>" min="0" max="999999.99" step="0.01" required placeholder="150,00" <%= erros.preco ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.preco) { %><span class="campo-erro"><%= erros.preco %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Duração (minutos) <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.duracao_minutos ? 'invalido' : '' %>" type="number" name="duracao_minutos" value="<%= valores.duracao_minutos ?? 30 %>" min="5" max="480" step="5" required <%= erros.duracao_minutos ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.duracao_minutos) { %><span class="campo-erro"><%= erros.duracao_minutos %></span><% } %>
+      </label>
+
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Descrição</span>
+        <textarea class="<%= erros.descricao ? 'invalido' : '' %>" name="descricao" rows="3" maxlength="200" placeholder="Explique brevemente o procedimento." <%= erros.descricao ? 'aria-invalid="true"' : '' %>><%= valores.descricao || '' %></textarea>
+        <% if (erros.descricao) { %><span class="campo-erro"><%= erros.descricao %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <div class="dica-caixa">
+    <span class="dica-icone"><svg class="icone"><use href="#i-info"></use></svg></span>
+    <div>
+      <strong>A duração evita conflitos na agenda</strong>
+      <p>O sistema usa esse tempo para verificar se o dentista ou o paciente já têm outro atendimento no mesmo intervalo.</p>
+    </div>
+  </div>
+
+  <div class="form-acoes">
+    <a class="btn btn-fantasma" href="/procedimentos">Cancelar</a>
+    <button class="btn btn-primario" type="submit">
+      <svg class="icone"><use href="#i-check"></use></svg>
+      <%= modo === 'editar' ? 'Salvar alterações' : 'Cadastrar procedimento' %>
+    </button>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

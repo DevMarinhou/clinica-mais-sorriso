@@ -1,0 +1,525 @@
+/* ============================================================
+   Responsividade, movimento reduzido e impressão
+   ============================================================ */
+
+@media (max-width: 1180px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .painel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card-recentes {
+    grid-column: auto;
+  }
+
+  .cards-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ficha-grid,
+  .form-layout,
+  .consulta-detalhe-grid,
+  .perfil-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo-consulta {
+    position: static;
+  }
+
+  .relatorio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.28s var(--curva);
+  }
+
+  body.menu-aberto .sidebar {
+    transform: translateX(0);
+  }
+
+  .sidebar-fechar {
+    display: grid;
+  }
+
+  .app-principal {
+    margin-left: 0;
+  }
+
+  .btn-menu {
+    display: grid;
+    place-items: center;
+  }
+
+  .topbar {
+    padding: 12px 20px;
+  }
+
+  .conteudo {
+    padding: 22px 20px 34px;
+  }
+
+  .rodape {
+    padding: 12px 20px 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login-marca {
+    padding: 26px 28px 30px;
+  }
+
+  .login-marca-conteudo {
+    padding: 26px 0 8px;
+  }
+
+  .login-marca h1 {
+    font-size: clamp(26px, 5vw, 34px);
+  }
+
+  .login-lista {
+    display: none;
+  }
+
+  .login-arte {
+    display: none;
+  }
+
+  .login-marca-rodape {
+    margin-top: 18px;
+  }
+
+  .login-painel {
+    padding: 30px 18px 44px;
+  }
+
+  .login-card {
+    padding: 28px;
+  }
+}
+
+/* Entre 1025px e 1200px a sidebar ainda aparece e a topbar fica
+   sem espaço para busca global + botão + usuário. As listas já têm
+   busca própria, então a busca global sai primeiro. */
+@media (max-width: 1200px) {
+  .busca-global {
+    display: none;
+  }
+
+  .btn-novo-topo span {
+    display: none;
+  }
+
+  .btn-novo-topo {
+    width: 40px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .usuario-botao-info {
+    display: none;
+  }
+
+  .usuario-botao {
+    padding: 3px;
+  }
+
+  .topbar-acoes {
+    gap: 8px;
+  }
+}
+
+/* A lista de pacientes tem muitas colunas. Entre 1025 px e 1240 px a
+   sidebar ainda ocupa 260 px; escondemos idade e, em telas menores,
+   contato, para CPF, data e ações não quebrarem nem cortarem. */
+@media (min-width: 1025px) and (max-width: 1240px) {
+  .tabela-pacientes th,
+  .tabela-pacientes td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .tabela-pacientes .col-idade {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1120px) {
+  .tabela-pacientes .col-contato {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-largo {
+    grid-column: auto;
+  }
+
+  .form-secao {
+    padding: 20px 18px;
+  }
+
+  .form-acoes {
+    padding: 16px 18px;
+  }
+
+  .ficha-dados {
+    grid-template-columns: 1fr;
+  }
+
+  .consulta-detalhe-secoes {
+    grid-template-columns: 1fr;
+  }
+
+  .detalhe-bloco {
+    border-right: 0 !important;
+  }
+
+  .consulta-card {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .consulta-corpo {
+    flex: 1 1 100%;
+    order: 3;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .consulta-acoes {
+    margin-left: auto;
+  }
+
+  .tabela thead {
+    display: none;
+  }
+
+  .tabela,
+  .tabela tbody,
+  .tabela tr,
+  .tabela td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabela tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .tabela tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tabela td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 18px;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .tabela td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted-2);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .tabela td:first-child {
+    padding-left: 18px;
+  }
+
+  .tabela td:last-child {
+    padding-right: 18px;
+  }
+
+  .tabela td .pessoa,
+  .tabela td .acoes-linha {
+    justify-content: flex-end;
+    text-align: left;
+  }
+
+  .tabela td .pessoa-info {
+    align-items: flex-end;
+  }
+
+  .tabela .col-acoes {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    gap: 10px;
+    padding: 11px 14px;
+  }
+
+  .topbar-titulo p {
+    display: none;
+  }
+
+  .topbar-titulo h1 {
+    font-size: 17px;
+  }
+
+  .btn-novo-topo span {
+    display: none;
+  }
+
+  .btn-novo-topo {
+    width: 40px;
+    padding: 0;
+  }
+
+  .conteudo {
+    padding: 18px 14px 30px;
+  }
+
+  .pagina-topo {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pagina-topo h2 {
+    font-size: 23px;
+  }
+
+  .pagina-acoes {
+    width: 100%;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 0;
+    padding: 24px 22px;
+  }
+
+  .hero-arte {
+    display: none;
+  }
+
+  .hero h2 {
+    font-size: 24px;
+  }
+
+  .cards-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .donut-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .donut {
+    align-self: center;
+  }
+
+  .barra-valor {
+    display: none;
+  }
+
+  .barras {
+    height: 170px;
+  }
+
+  .barra-label {
+    font-size: 10px;
+  }
+
+  .barra-filtros {
+    align-items: stretch;
+  }
+
+  .busca-campo {
+    flex: 1 1 100%;
+  }
+
+  .select-campo,
+  .campo-data {
+    flex: 1;
+  }
+
+  .select-campo select,
+  .campo-data input {
+    width: 100%;
+  }
+
+  .filtro-ate {
+    display: none;
+  }
+
+  .status-item {
+    grid-template-columns: 96px 1fr 30px 36px;
+    gap: 7px;
+  }
+
+  .paginacao {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .toast {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .consulta-detalhe-topo {
+    padding: 20px 18px;
+  }
+
+  .detalhe-bloco {
+    padding: 16px 18px;
+  }
+
+  .consulta-detalhe-rodape {
+    padding: 12px 18px;
+  }
+
+  .zona-perigo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .login-card {
+    padding: 24px 20px;
+  }
+
+  .erro-card {
+    padding: 28px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar-acoes .usuario-menu {
+    display: none;
+  }
+
+  .consulta-hora {
+    width: 54px;
+  }
+
+  .consulta-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mini-stat {
+    padding: 7px 2px;
+  }
+
+  .ficha-perfil-topo {
+    align-items: flex-start;
+  }
+
+  .avatar-xl {
+    width: 64px;
+    height: 64px;
+    font-size: 20px;
+  }
+}
+
+/* ---------- Movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero-orbita,
+  .login-orbita,
+  .erro-orbita,
+  .hero-dente,
+  .login-dente {
+    animation: none !important;
+  }
+}
+
+/* ---------- Impressão ---------- */
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .sidebar,
+  .sidebar-overlay,
+  .topbar,
+  .rodape,
+  .pagina-acoes,
+  .consulta-lateral,
+  .toast,
+  .dialogo,
+  .pular-conteudo,
+  .voltar-link,
+  .agenda-dia-linha {
+    display: none !important;
+  }
+
+  .app-principal {
+    margin: 0;
+  }
+
+  .conteudo {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    border-color: #ddd;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .consulta-detalhe-grid {
+    display: block;
+  }
+
+  .consulta-detalhe {
+    width: 100%;
+    border: 0;
+  }
+
+  .consulta-detalhe-secoes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}

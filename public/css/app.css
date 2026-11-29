@@ -1,0 +1,11 @@
+/* ============================================================
+   Clínica Sorriso — folha de estilo principal
+   Importa o design system na ordem correta de cascata.
+   ============================================================ */
+
+@import url("/css/base.css");
+@import url("/css/layout.css");
+@import url("/css/dashboard.css");
+@import url("/css/pages.css");
+@import url("/css/login.css");
+@import url("/css/responsive.css");

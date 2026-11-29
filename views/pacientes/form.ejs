@@ -1,0 +1,94 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="<%= modo === 'editar' ? `/pacientes/${paciente.id}` : '/pacientes' %>">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      <%= modo === 'editar' ? 'Voltar para a ficha' : 'Voltar para pacientes' %>
+    </a>
+    <span class="pagina-sobretitulo"><%= modo === 'editar' ? 'Edição' : 'Novo cadastro' %></span>
+    <h2><%= modo === 'editar' ? paciente.nome : 'Cadastrar paciente' %></h2>
+    <p><%= modo === 'editar' ? 'Mantenha os dados de contato e nascimento sempre atualizados.' : 'Preencha os dados pessoais e de contato do paciente.' %></p>
+  </div>
+</div>
+
+<% if (Object.keys(erros).length) { %>
+  <div class="alerta alerta-erro anim-revelar" role="alert">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>Corrija os campos destacados antes de salvar.</span>
+  </div>
+<% } %>
+
+<form class="formulario card anim-revelar" method="post" action="<%= modo === 'editar' ? `/pacientes/${paciente.id}` : '/pacientes' %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-user"></use></svg></span>
+      <div>
+        <h3>Dados pessoais</h3>
+        <p>Informações de identificação do paciente.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Nome completo <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.nome ? 'invalido' : '' %>" type="text" name="nome" value="<%= valores.nome || '' %>" maxlength="100" required placeholder="Ex.: Maria Silva" autocomplete="name" <%= erros.nome ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.nome) { %><span class="campo-erro"><%= erros.nome %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">CPF <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.cpf ? 'invalido' : '' %>" type="text" name="cpf" value="<%= valores.cpf || '' %>" inputmode="numeric" maxlength="14" data-mask="cpf" required placeholder="000.000.000-00" <%= erros.cpf ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.cpf) { %><span class="campo-erro"><%= erros.cpf %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Data de nascimento <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.data_nascimento ? 'invalido' : '' %>" type="date" name="data_nascimento" value="<%= String(valores.data_nascimento || '').slice(0, 10) %>" max="<%= hojeISO() %>" required <%= erros.data_nascimento ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.data_nascimento) { %><span class="campo-erro"><%= erros.data_nascimento %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-phone"></use></svg></span>
+      <div>
+        <h3>Contato</h3>
+        <p>Opcional, mas ajuda a clínica a confirmar atendimentos.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo">
+        <span class="campo-rotulo">Telefone</span>
+        <input class="<%= erros.telefone ? 'invalido' : '' %>" type="tel" name="telefone" value="<%= valores.telefone || '' %>" inputmode="tel" maxlength="15" data-mask="telefone" placeholder="(11) 98888-1010" autocomplete="tel" <%= erros.telefone ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.telefone) { %><span class="campo-erro"><%= erros.telefone %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">E-mail</span>
+        <input class="<%= erros.email ? 'invalido' : '' %>" type="email" name="email" value="<%= valores.email || '' %>" maxlength="100" placeholder="paciente@email.com" autocomplete="email" <%= erros.email ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.email) { %><span class="campo-erro"><%= erros.email %></span><% } %>
+      </label>
+
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Endereço</span>
+        <textarea class="<%= erros.endereco ? 'invalido' : '' %>" name="endereco" rows="3" maxlength="150" placeholder="Rua, número, bairro, cidade/UF" <%= erros.endereco ? 'aria-invalid="true"' : '' %>><%= valores.endereco || '' %></textarea>
+        <% if (erros.endereco) { %><span class="campo-erro"><%= erros.endereco %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <div class="form-acoes">
+    <a class="btn btn-fantasma" href="<%= modo === 'editar' ? `/pacientes/${paciente.id}` : '/pacientes' %>">Cancelar</a>
+    <button class="btn btn-primario" type="submit">
+      <svg class="icone"><use href="#i-check"></use></svg>
+      <%= modo === 'editar' ? 'Salvar alterações' : 'Cadastrar paciente' %>
+    </button>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

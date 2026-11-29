@@ -1,0 +1,53 @@
+<header class="topbar">
+  <button class="btn-icone btn-menu" type="button" data-abrir-menu aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
+    <svg class="icone"><use href="#i-menu"></use></svg>
+  </button>
+
+  <div class="topbar-titulo">
+    <h1><%= titulo %></h1>
+    <% if (subtitulo) { %><p><%= subtitulo %></p><% } %>
+  </div>
+
+  <div class="topbar-acoes">
+    <form class="busca-global" action="/pacientes" method="get" role="search">
+      <svg class="icone"><use href="#i-search"></use></svg>
+      <input type="search" name="q" placeholder="Buscar paciente..." aria-label="Buscar paciente" autocomplete="off">
+    </form>
+
+    <% if (usuario && ['admin', 'recepcao'].includes(usuario.perfil)) { %>
+      <a class="btn btn-primario btn-pequeno btn-novo-topo" href="/consultas/nova" aria-label="Novo agendamento" title="Novo agendamento">
+        <svg class="icone"><use href="#i-plus"></use></svg>
+        <span>Novo agendamento</span>
+      </a>
+    <% } %>
+
+    <div class="usuario-menu">
+      <button class="usuario-botao" type="button" data-menu-usuario aria-expanded="false" aria-haspopup="true" aria-label="Menu da conta de <%= usuario.nome_completo %> — <%= iniciais(usuario.nome_completo) %>">
+        <span class="avatar <%= corAvatar(usuario.id) %>"><%= iniciais(usuario.nome_completo) %></span>
+        <span class="usuario-botao-info">
+          <strong><%= usuario.nome_completo.split(' ').slice(0, 2).join(' ') %></strong>
+          <small><%= perfilInfo(usuario.perfil).label %></small>
+        </span>
+        <svg class="icone icone-suave"><use href="#i-chevron-down"></use></svg>
+      </button>
+
+      <div class="menu-suspenso" data-menu-usuario-painel hidden>
+        <a href="/perfil">
+          <svg class="icone"><use href="#i-user"></use></svg>
+          Meu perfil
+        </a>
+        <a href="/relatorios">
+          <svg class="icone"><use href="#i-chart"></use></svg>
+          Relatórios
+        </a>
+        <form action="/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit">
+            <svg class="icone"><use href="#i-logout"></use></svg>
+            Sair
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

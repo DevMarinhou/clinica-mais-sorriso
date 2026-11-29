@@ -1,0 +1,106 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <a class="voltar-link" href="/usuarios">
+      <svg class="icone"><use href="#i-arrow-left"></use></svg>
+      Voltar para usuários
+    </a>
+    <span class="pagina-sobretitulo"><%= modo === 'editar' ? 'Edição' : 'Novo acesso' %></span>
+    <h2><%= modo === 'editar' ? registro.nome_completo : 'Criar usuário' %></h2>
+    <p>Defina os dados da conta, o perfil de acesso e a senha.</p>
+  </div>
+</div>
+
+<% if (Object.keys(erros).length) { %>
+  <div class="alerta alerta-erro anim-revelar" role="alert">
+    <svg class="icone"><use href="#i-alert"></use></svg>
+    <span>Corrija os campos destacados antes de salvar.</span>
+  </div>
+<% } %>
+
+<form class="formulario card anim-revelar" method="post" action="<%= modo === 'editar' ? `/usuarios/${registro.id}` : '/usuarios' %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-user"></use></svg></span>
+      <div>
+        <h3>Identificação</h3>
+        <p>Como a pessoa aparece no sistema e faz login.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo">
+        <span class="campo-rotulo">Nome completo <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.nome_completo ? 'invalido' : '' %>" type="text" name="nome_completo" value="<%= valores.nome_completo || '' %>" maxlength="100" required placeholder="Ex.: Marina Souza" autocomplete="name" <%= erros.nome_completo ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.nome_completo) { %><span class="campo-erro"><%= erros.nome_completo %></span><% } %>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Usuário de acesso <span class="obrigatorio">*</span></span>
+        <input class="<%= erros.nome_usuario ? 'invalido' : '' %>" type="text" name="nome_usuario" value="<%= valores.nome_usuario || '' %>" maxlength="50" required placeholder="ex.: marina.recep" autocomplete="username" autocapitalize="none" <%= erros.nome_usuario ? 'aria-invalid="true"' : '' %>>
+        <% if (erros.nome_usuario) { %><span class="campo-erro"><%= erros.nome_usuario %></span><% } %>
+        <span class="campo-dica">Letras minúsculas, números, ponto, hífen ou sublinhado.</span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">Perfil de acesso <span class="obrigatorio">*</span></span>
+        <select class="<%= erros.perfil ? 'invalido' : '' %>" name="perfil" required <%= erros.perfil ? 'aria-invalid="true"' : '' %>>
+          <% for (const perfil of perfis) { %>
+            <option value="<%= perfil.valor %>" <%= valores.perfil === perfil.valor ? 'selected' : '' %>><%= perfil.label %></option>
+          <% } %>
+        </select>
+        <% if (erros.perfil) { %><span class="campo-erro"><%= erros.perfil %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <section class="form-secao">
+    <div class="form-secao-topo">
+      <span class="secao-icone"><svg class="icone"><use href="#i-lock"></use></svg></span>
+      <div>
+        <h3><%= modo === 'editar' ? 'Redefinir senha' : 'Senha de acesso' %></h3>
+        <p><%= modo === 'editar' ? 'Deixe em branco para manter a senha atual.' : 'Use pelo menos 6 caracteres.' %></p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="campo">
+        <span class="campo-rotulo">
+          Senha <% if (modo !== 'editar') { %><span class="obrigatorio">*</span><% } %>
+        </span>
+        <span class="campo-controle">
+          <input class="<%= erros.senha ? 'invalido' : '' %>" type="password" name="senha" id="senha-usuario" autocomplete="new-password" minlength="6" maxlength="72" placeholder="••••••••" <%= modo === 'editar' ? '' : 'required' %> <%= erros.senha ? 'aria-invalid="true"' : '' %>>
+          <button class="campo-acao" type="button" data-toggle-senha="senha-usuario" aria-label="Mostrar senha">
+            <svg class="icone"><use href="#i-eye"></use></svg>
+          </button>
+        </span>
+        <% if (erros.senha) { %><span class="campo-erro"><%= erros.senha %></span><% } %>
+      </label>
+
+      <label class="campo campo-largo">
+        <span class="campo-rotulo">Status da conta</span>
+        <span class="caixa-marcacao">
+          <input type="checkbox" name="ativo" value="1" <%= Number(valores.ativo) === 1 ? 'checked' : '' %>>
+          <span>
+            <strong>Conta ativa</strong>
+            <small>Contas inativas não conseguem entrar no sistema.</small>
+          </span>
+        </span>
+        <% if (erros.ativo) { %><span class="campo-erro"><%= erros.ativo %></span><% } %>
+      </label>
+    </div>
+  </section>
+
+  <div class="form-acoes">
+    <a class="btn btn-fantasma" href="/usuarios">Cancelar</a>
+    <button class="btn btn-primario" type="submit">
+      <svg class="icone"><use href="#i-check"></use></svg>
+      <%= modo === 'editar' ? 'Salvar alterações' : 'Criar usuário' %>
+    </button>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

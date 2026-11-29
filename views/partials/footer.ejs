@@ -1,0 +1,25 @@
+      </main>
+
+      <footer class="rodape">
+        <span><%= appName %> · <%= anoAtual %></span>
+        <span class="rodape-sep">·</span>
+        <span>Node.js + MySQL · Projeto acadêmico</span>
+      </footer>
+    </div>
+  </div>
+
+  <dialog class="dialogo" data-dialogo-confirmar aria-labelledby="dialogo-titulo">
+    <form method="dialog" class="dialogo-form">
+      <span class="dialogo-icone"><svg class="icone"><use href="#i-alert"></use></svg></span>
+      <h2 id="dialogo-titulo" data-dialogo-titulo>Confirmar ação</h2>
+      <p data-dialogo-mensagem>Tem certeza de que deseja continuar?</p>
+      <div class="dialogo-acoes">
+        <button class="btn btn-fantasma" value="cancelar">Cancelar</button>
+        <button class="btn btn-perigo" value="confirmar">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

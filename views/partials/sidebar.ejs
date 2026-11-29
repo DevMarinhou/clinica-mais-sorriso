@@ -1,0 +1,80 @@
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <div class="sidebar-marca">
+    <a class="marca" href="/painel" aria-label="<%= appName %> — Gestão odontológica — início">
+      <span class="marca-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+      <span class="marca-texto">
+        <strong><%= appName %></strong>
+        <small>Gestão odontológica</small>
+      </span>
+    </a>
+    <button class="sidebar-fechar" type="button" data-fechar-menu aria-label="Fechar menu">
+      <svg class="icone"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <span class="nav-grupo">Visão geral</span>
+
+    <a class="nav-item <%= ativo === 'painel' ? 'ativo' : '' %>" href="/painel" <%= ativo === 'painel' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-painel"></use></svg>
+      <span>Painel</span>
+    </a>
+
+    <a class="nav-item <%= ativo === 'consultas' ? 'ativo' : '' %>" href="/consultas" <%= ativo === 'consultas' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-calendar"></use></svg>
+      <span>Consultas</span>
+    </a>
+
+    <span class="nav-grupo">Cadastros</span>
+
+    <a class="nav-item <%= ativo === 'pacientes' ? 'ativo' : '' %>" href="/pacientes" <%= ativo === 'pacientes' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-users"></use></svg>
+      <span>Pacientes</span>
+    </a>
+
+    <a class="nav-item <%= ativo === 'dentistas' ? 'ativo' : '' %>" href="/dentistas" <%= ativo === 'dentistas' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-tooth"></use></svg>
+      <span>Dentistas</span>
+    </a>
+
+    <a class="nav-item <%= ativo === 'procedimentos' ? 'ativo' : '' %>" href="/procedimentos" <%= ativo === 'procedimentos' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-clipboard"></use></svg>
+      <span>Procedimentos</span>
+    </a>
+
+    <span class="nav-grupo">Gestão</span>
+
+    <a class="nav-item <%= ativo === 'relatorios' ? 'ativo' : '' %>" href="/relatorios" <%= ativo === 'relatorios' ? 'aria-current="page"' : '' %>>
+      <svg class="icone"><use href="#i-chart"></use></svg>
+      <span>Relatórios</span>
+    </a>
+
+    <% if (usuario && usuario.perfil === 'admin') { %>
+      <a class="nav-item <%= ativo === 'usuarios' ? 'ativo' : '' %>" href="/usuarios" <%= ativo === 'usuarios' ? 'aria-current="page"' : '' %>>
+        <svg class="icone"><use href="#i-shield"></use></svg>
+        <span>Usuários</span>
+      </a>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-rodape">
+    <a class="usuario-mini" href="/perfil" title="Meu perfil">
+      <span class="avatar <%= corAvatar(usuario.id) %>"><%= iniciais(usuario.nome_completo) %></span>
+      <span class="usuario-mini-info">
+        <strong><%= usuario.nome_completo %></strong>
+        <small><%= perfilInfo(usuario.perfil).label %></small>
+      </span>
+      <svg class="icone icone-suave"><use href="#i-settings"></use></svg>
+    </a>
+
+    <form action="/logout" method="post" class="form-logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn-sair" type="submit">
+        <svg class="icone"><use href="#i-logout"></use></svg>
+        <span>Sair</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" data-overlay aria-hidden="true"></div>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo ? `${titulo} · ${appName}` : appName %></title>
+  <meta name="description" content="<%= appName %> — sistema de gestão para clínica odontológica.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="app-body">
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+  <%- include('icons') %>
+
+  <div class="app-shell">
+    <%- include('sidebar', { ativo, usuario, appName, csrfToken }) %>
+
+    <div class="app-principal">
+      <%- include('topbar', { titulo, subtitulo, usuario, appName }) %>
+
+      <main id="conteudo" class="conteudo">
+        <%- include('flash', { flash }) %>

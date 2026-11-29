@@ -1,0 +1,186 @@
+<%- include('../partials/header', { titulo, subtitulo, ativo, usuario, csrfToken, flash }) %>
+
+<div class="pagina-topo anim-revelar">
+  <div>
+    <span class="pagina-sobretitulo">Gestão</span>
+    <h2>Relatórios</h2>
+    <p>Faturamento, produtividade e distribuição dos atendimentos no período selecionado.</p>
+  </div>
+  <a class="btn btn-fantasma" href="/relatorios/exportar.csv?inicio=<%= filtros.inicio %>&fim=<%= filtros.fim %>">
+    <svg class="icone"><use href="#i-download"></use></svg>
+    Exportar CSV
+  </a>
+</div>
+
+<form class="barra-filtros anim-revelar" method="get" action="/relatorios">
+  <label class="campo-data">
+    <span class="sr-only">Data inicial</span>
+    <input type="date" name="inicio" value="<%= filtros.inicio %>" aria-label="Data inicial" required>
+  </label>
+  <span class="filtro-ate">até</span>
+  <label class="campo-data">
+    <span class="sr-only">Data final</span>
+    <input type="date" name="fim" value="<%= filtros.fim %>" aria-label="Data final" required>
+  </label>
+  <button class="btn btn-primario" type="submit">
+    <svg class="icone"><use href="#i-filter"></use></svg>
+    Aplicar
+  </button>
+  <a class="btn btn-limpar" href="/relatorios">Mês atual</a>
+</form>
+
+<section class="kpis kpis-4" aria-label="Resumo do período">
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-teal"><svg class="icone"><use href="#i-calendar"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Consultas no período</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.total %>" data-formato="numero">0</strong>
+      <small><%= resumo.concluidas %> concluídas · <%= resumo.ativas %> em aberto</small>
+    </div>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-verde"><svg class="icone"><use href="#i-money"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Faturamento</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.faturamento %>" data-formato="moeda">R$ 0,00</strong>
+      <small>somente consultas concluídas</small>
+    </div>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-azul"><svg class="icone"><use href="#i-chart"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Ticket médio</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.ticketMedio %>" data-formato="moeda">R$ 0,00</strong>
+      <small>por consulta concluída</small>
+    </div>
+  </article>
+
+  <article class="kpi anim-revelar">
+    <span class="kpi-icone kpi-vermelho"><svg class="icone"><use href="#i-x-circle"></use></svg></span>
+    <div class="kpi-corpo">
+      <span class="kpi-rotulo">Cancelamentos</span>
+      <strong class="kpi-valor" data-contador="<%= resumo.canceladas %>" data-formato="numero">0</strong>
+      <small><%= resumo.total ? Math.round((resumo.canceladas / resumo.total) * 100) : 0 %>% das consultas</small>
+    </div>
+  </article>
+</section>
+
+<div class="relatorio-grid">
+  <section class="card anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Receita</span>
+        <h3>Últimos 6 meses</h3>
+      </div>
+      <span class="pill pill-neutro">concluídas</span>
+    </div>
+
+    <div class="barras barras-altas" role="img" aria-label="Receita dos últimos seis meses">
+      <% for (const mes of meses) { %>
+        <div class="barra-item">
+          <span class="barra-valor"><%= formatarMoeda(mes.total) %></span>
+          <div class="barra-trilho">
+            <div class="barra-preenchimento" style="height: <%= Math.max(mes.pct, 2) %>%"></div>
+          </div>
+          <span class="barra-label"><%= mes.label %></span>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="card anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Período</span>
+        <h3>Status das consultas</h3>
+      </div>
+      <span class="pill pill-neutro"><%= totalPeriodo %> no total</span>
+    </div>
+
+    <div class="status-lista">
+      <% for (const item of status) { %>
+        <div class="status-item">
+          <span class="status-nome">
+            <span class="legenda-cor legenda-<%= item.classe %>"></span>
+            <%= item.label %>
+          </span>
+          <span class="status-barra"><span class="status-barra-preenchimento status-<%= item.classe %>" style="width: <%= item.pct %>%"></span></span>
+          <strong><%= item.total %></strong>
+          <small><%= item.pct %>%</small>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="card anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Serviços</span>
+        <h3>Receita por procedimento</h3>
+      </div>
+    </div>
+
+    <% if (porProcedimento.length) { %>
+      <div class="ranking">
+        <% for (const item of porProcedimento) { %>
+          <div class="ranking-item">
+            <div class="ranking-topo">
+              <strong><%= item.nome %></strong>
+              <span><%= formatarMoeda(item.receita) %></span>
+            </div>
+            <div class="ranking-barra"><span style="width: <%= item.pct %>%"></span></div>
+            <small><%= item.total %> <%= plural(item.total, 'consulta concluída', 'consultas concluídas') %></small>
+          </div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <%- include('../partials/empty', {
+        icone: 'clipboard',
+        titulo: 'Sem receita no período',
+        texto: 'Conclua consultas para visualizar a receita por procedimento.'
+      }) %>
+    <% } %>
+  </section>
+
+  <section class="card anim-revelar">
+    <div class="card-topo">
+      <div>
+        <span class="card-sobretitulo">Equipe</span>
+        <h3>Receita por dentista</h3>
+      </div>
+    </div>
+
+    <% if (porDentista.length) { %>
+      <div class="ranking">
+        <% for (const item of porDentista) { %>
+          <div class="ranking-item">
+            <div class="ranking-topo">
+              <strong><%= item.nome %></strong>
+              <span><%= formatarMoeda(item.receita) %></span>
+            </div>
+            <div class="ranking-barra ranking-barra-coral"><span style="width: <%= item.pct %>%"></span></div>
+            <small><%= item.total %> <%= plural(item.total, 'atendimento concluído', 'atendimentos concluídos') %></small>
+          </div>
+        <% } %>
+      </div>
+    <% } else { %>
+      <%- include('../partials/empty', {
+        icone: 'tooth',
+        titulo: 'Sem atendimentos concluídos',
+        texto: 'A produtividade da equipe aparecerá aqui.'
+      }) %>
+    <% } %>
+  </section>
+</div>
+
+<div class="dica-caixa anim-revelar">
+  <span class="dica-icone"><svg class="icone"><use href="#i-info"></use></svg></span>
+  <div>
+    <strong>Como os valores são calculados</strong>
+    <p>O faturamento considera o preço atual do procedimento em consultas com status “Concluída” dentro do período. O CSV inclui todas as consultas do período, com status e observações.</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

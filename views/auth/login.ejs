@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo %> · <%= appName %></title>
+  <meta name="description" content="Acesso ao sistema de gestão da <%= appName %>.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="login-body">
+  <%- include('../partials/icons') %>
+
+  <main class="login">
+    <section class="login-marca" aria-label="Sobre o sistema">
+      <div class="login-marca-topo">
+        <a class="marca marca-clara" href="/login">
+          <span class="marca-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+          <span class="marca-texto">
+            <strong><%= appName %></strong>
+            <small>Gestão odontológica</small>
+          </span>
+        </a>
+      </div>
+
+      <div class="login-marca-conteudo">
+        <span class="selo-claro">
+          <svg class="icone"><use href="#i-sparkles"></use></svg>
+          Cuidado em cada detalhe
+        </span>
+
+        <h1>Mais tempo para o cuidado.<br><span>Menos tempo com papel.</span></h1>
+        <p>Agenda, pacientes, procedimentos e indicadores da clínica em um só lugar — com a segurança de um sistema feito para a rotina odontológica.</p>
+
+        <ul class="login-lista">
+          <li>
+            <span class="login-lista-icone"><svg class="icone"><use href="#i-calendar-check"></use></svg></span>
+            <span><strong>Agenda inteligente</strong><small>Validação de conflitos de horário por dentista e paciente.</small></span>
+          </li>
+          <li>
+            <span class="login-lista-icone"><svg class="icone"><use href="#i-chart"></use></svg></span>
+            <span><strong>Indicadores em tempo real</strong><small>Faturamento, status e produtividade da equipe.</small></span>
+          </li>
+          <li>
+            <span class="login-lista-icone"><svg class="icone"><use href="#i-shield"></use></svg></span>
+            <span><strong>Acesso protegido</strong><small>Perfis de usuário, senhas com hash e sessão segura.</small></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="login-arte" aria-hidden="true">
+        <span class="login-orbita login-orbita-1"></span>
+        <span class="login-orbita login-orbita-2"></span>
+        <span class="login-orbita login-orbita-3"></span>
+        <span class="login-dente">
+          <svg class="icone"><use href="#i-tooth"></use></svg>
+        </span>
+      </div>
+
+      <div class="login-marca-rodape">
+        <span>Projeto acadêmico · Redes II</span>
+        <span class="login-marca-rodape-sep"></span>
+        <span><%= anoAtual %></span>
+      </div>
+    </section>
+
+    <section class="login-painel">
+      <div class="login-card anim-entrada">
+        <div class="login-card-topo">
+          <span class="login-card-icone"><svg class="icone"><use href="#i-tooth"></use></svg></span>
+          <h2>Bem-vindo de volta</h2>
+          <p>Entre com sua conta para acessar o painel da clínica.</p>
+        </div>
+
+        <% if (erro) { %>
+          <div class="alerta alerta-erro" role="alert">
+            <svg class="icone"><use href="#i-alert"></use></svg>
+            <span><%= erro %></span>
+          </div>
+        <% } %>
+
+        <% if (aviso) { %>
+          <div class="alerta alerta-info" role="status">
+            <svg class="icone"><use href="#i-info"></use></svg>
+            <span><%= aviso %></span>
+          </div>
+        <% } %>
+
+        <form action="/login" method="post" class="form-login">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label class="campo">
+            <span class="campo-rotulo">Usuário</span>
+            <span class="campo-controle">
+              <svg class="icone"><use href="#i-user"></use></svg>
+              <input type="text" name="login" value="<%= login || '' %>" autocomplete="username" required autofocus placeholder="seu.usuario">
+            </span>
+          </label>
+
+          <label class="campo">
+            <span class="campo-rotulo">Senha</span>
+            <span class="campo-controle">
+              <svg class="icone"><use href="#i-lock"></use></svg>
+              <input type="password" name="senha" id="senha-login" autocomplete="current-password" required placeholder="••••••••">
+              <button class="campo-acao" type="button" data-toggle-senha="senha-login" aria-label="Mostrar senha">
+                <svg class="icone"><use href="#i-eye"></use></svg>
+              </button>
+            </span>
+          </label>
+
+          <button class="btn btn-primario btn-bloco btn-grande" type="submit">
+            Entrar no sistema
+            <svg class="icone"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        <% if (showDemoCredentials) { %>
+          <div class="login-demo">
+            <span class="login-demo-rotulo">Ambiente de demonstração</span>
+            <div class="login-demo-credenciais">
+              <code>admin</code>
+              <span>/</span>
+              <code>senha123</code>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <p class="login-copy">
+        <%= appName %> · Node.js + MySQL · <%= anoAtual %>
+      </p>
+    </section>
+  </main>
+
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

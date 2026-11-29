@@ -1,0 +1,7 @@
+<%- include('../partials/erro-pagina', {
+  codigo: 403,
+  titulo: 'Acesso negado',
+  mensagem: mensagem || 'Seu perfil não tem permissão para acessar esta área.',
+  icone: 'lock',
+  detalhe: typeof detalhe !== 'undefined' ? detalhe : null
+}) %>
