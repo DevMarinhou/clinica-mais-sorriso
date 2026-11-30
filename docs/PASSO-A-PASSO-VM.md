@@ -1,4 +1,4 @@
-# Passo a passo — colocar a Clínica Sorriso nas VMs
+# Passo a passo — colocar a Clínica Mais Sorriso nas VMs
 
 Este é o roteiro **operacional**, na ordem em que você deve executar. A explicação
 conceitual está em [`IMPLANTACAO-AWS.md`](IMPLANTACAO-AWS.md); aqui o foco é
@@ -316,7 +316,7 @@ NODE_ENV=production
 HOST=10.0.1.30
 PORT=3000
 
-APP_NAME=Clínica Sorriso
+APP_NAME=Clínica Mais Sorriso
 APP_URL=https://SEU_DOMINIO:8443
 SHOW_DEMO_CREDENTIALS=false
 

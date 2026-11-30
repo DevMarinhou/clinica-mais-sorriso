@@ -1,4 +1,4 @@
-# Clínica Sorriso
+# Clínica Mais Sorriso
 
 Sistema de gestão para clínica odontológica desenvolvido para o projeto final de
 **Redes II**. Aplicação **Node.js + MySQL**, interface server-rendered com EJS,
@@ -8,6 +8,21 @@ e **portal do paciente** integrados.
 > Projeto acadêmico. Os dados de demonstração são fictícios.
 >
 > Repositório: <https://github.com/DevMarinhou/clinica-odontologica-node>
+
+## Requisitos do trabalho × evidências
+
+| Requisito | Como foi atendido | Onde comprovar |
+|---|---|---|
+| 3 VMs Ubuntu Server 26.04 | VM-01 MySQL, VM-02 Node.js, VM-03 Nginx | [`AMBIENTE-REAL.md`](docs/AMBIENTE-REAL.md) §1 |
+| Mesma VPC | sub-redes distintas da mesma VPC, comunicação só por IP privado | §1 |
+| Sem containers | instalação nativa via `apt` e `systemd` | [`ROTEIRO-PRINTS.md`](docs/ROTEIRO-PRINTS.md) item 21 |
+| Nginx instalado diretamente | pacote do Ubuntu, config em `sites-available` | [`deploy/nginx-clinica-duckdns.conf`](deploy/nginx-clinica-duckdns.conf) |
+| Aplicação em porta interna | `10.0.141.241:3000`, acessível apenas pela proxy | [`AMBIENTE-REAL.md`](docs/AMBIENTE-REAL.md) §4 |
+| HTTPS externo na TCP **8443** | `listen 8443 ssl`, sem porta 80 | §5 |
+| Domínio próprio + TLS válido | `clinica-mais-sorriso.duckdns.org` com Let's Encrypt (DNS-01) | §2 |
+| Tráfego interno por IPs privados | Security Groups por IP de origem + UFW | §6 |
+| SSH sem IP fixo | porta 22 aberta a `0.0.0.0/0`, autenticação por chave | §6 |
+| Documentação do uso de IA | registro de prompts, decisões e revisão | [`RELATORIO.md`](docs/RELATORIO.md) |
 
 ## Stack
 
@@ -172,7 +187,7 @@ NODE_ENV=development
 HOST=127.0.0.1
 PORT=3000
 
-APP_NAME=Clínica Sorriso
+APP_NAME=Clínica Mais Sorriso
 APP_URL=http://localhost:3000
 SHOW_DEMO_CREDENTIALS=true
 

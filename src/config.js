@@ -20,7 +20,7 @@ const config = {
   isProduction: ambiente === 'production',
   host: process.env.HOST || '0.0.0.0',
   port: num(process.env.PORT, 3000),
-  appName: process.env.APP_NAME || 'Clínica Sorriso',
+  appName: process.env.APP_NAME || 'Clínica Mais Sorriso',
   appUrl: process.env.APP_URL || 'http://localhost:3000',
   showDemoCredentials: bool(process.env.SHOW_DEMO_CREDENTIALS, ambiente !== 'production'),
   sessionSecret: process.env.SESSION_SECRET || 'dev-apenas-nao-use-esta-chave-em-producao',

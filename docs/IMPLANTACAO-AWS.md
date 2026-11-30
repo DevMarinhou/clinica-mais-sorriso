@@ -1,6 +1,6 @@
 # Implantação na AWS — 3 VMs (Ubuntu Server 26.04)
 
-Guia completo para publicar a Clínica Sorriso na arquitetura exigida:
+Guia completo para publicar a Clínica Mais Sorriso na arquitetura exigida:
 
 - **VM01 — MySQL** (`10.0.1.10`)
 - **VM02 — Nginx** (`10.0.1.20`) — única VM com acesso externo, HTTPS na porta **8443**
@@ -295,7 +295,7 @@ NODE_ENV=production
 HOST=10.0.1.30
 PORT=3000
 
-APP_NAME=Clínica Sorriso
+APP_NAME=Clínica Mais Sorriso
 APP_URL=https://clinica.seudominio.com:8443
 
 # Mostra admin/senha123 na tela de login. Use true só na apresentação.

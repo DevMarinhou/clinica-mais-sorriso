@@ -1,6 +1,6 @@
 # Checklist e roteiro de apresentação
 
-**Projeto:** Clínica Sorriso — Redes II
+**Projeto:** Clínica Mais Sorriso — Redes II
 **Duração sugerida:** 10 a 15 minutos de demonstração + perguntas.
 
 ---
@@ -37,7 +37,7 @@
 
 ### 2.1 Abertura — 1 min
 
-> “Este é o sistema de gestão da Clínica Sorriso, desenvolvido em Node.js e MySQL
+> “Este é o sistema de gestão da Clínica Mais Sorriso, desenvolvido em Node.js e MySQL
 > para o projeto final de Redes II. Ele está publicado em três VMs na AWS, com
 > HTTPS na porta 8443, e o banco e a aplicação não têm acesso pela internet.”
 

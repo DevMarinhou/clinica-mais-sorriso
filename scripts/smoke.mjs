@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ============================================================
-// Clínica Sorriso — teste de fumaça (smoke test)
+// Clínica Mais Sorriso — teste de fumaça (smoke test)
 //
 // Sobe nada: apenas conversa com uma instância já em execução.
 //   npm start          (em outro terminal)
@@ -179,7 +179,7 @@ async function horarioLivre(dentistaId, duracaoMinutos = 30, { pacienteId = null
 
 /* ---------- Execução ---------- */
 
-console.log(`\n\u001b[1mClínica Sorriso — smoke test\u001b[0m\nAlvo: ${BASE}`);
+console.log(`\n\u001b[1mClínica Mais Sorriso — smoke test\u001b[0m\nAlvo: ${BASE}`);
 
 let conexao = null;
 let cpfSiteTeste = null;
@@ -195,7 +195,7 @@ try {
 
   verificar('GET /login responde 200', loginPagina.status === 200, `status ${loginPagina.status}`);
   verificar('Página de login traz token CSRF', csrf.length > 20, 'token ausente');
-  verificar('Página de login tem a marca', htmlLogin.includes('Clínica Sorriso'), 'marca não encontrada');
+  verificar('Página de login tem a marca', htmlLogin.includes('Clínica Mais Sorriso'), 'marca não encontrada');
 
   const semCsrf = await anonima.post('/login', { login: LOGIN, senha: SENHA });
   verificar('POST /login sem CSRF é bloqueado', semCsrf.status === 403, `status ${semCsrf.status}`);
@@ -382,7 +382,7 @@ try {
   verificar('GET / responde 200', home.status === 200, `status ${home.status}`);
   verificar(
     'Home traz a marca e chamada para agendar',
-    htmlHome.includes('Clínica Sorriso') && htmlHome.includes('/agendar'),
+    htmlHome.includes('Clínica Mais Sorriso') && htmlHome.includes('/agendar'),
     'marca ou chamada ausente'
   );
 

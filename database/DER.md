@@ -1,4 +1,4 @@
-# Modelo de dados — Clínica Sorriso
+# Modelo de dados — Clínica Mais Sorriso
 
 O banco `clinica_odontologica` mantém o modelo original de **5 tabelas** do projeto
 Clínica Odontológica, com chaves estrangeiras, `DECIMAL(10,2)` para valores e

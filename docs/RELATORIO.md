@@ -1,4 +1,4 @@
-# Relatório do projeto — Clínica Sorriso
+# Relatório do projeto — Clínica Mais Sorriso
 
 **Disciplina:** Redes II
 **Projeto:** Sistema de gestão para clínica odontológica

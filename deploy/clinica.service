@@ -1,5 +1,5 @@
 # ============================================================
-# Clínica Sorriso — serviço systemd (VM03)
+# Clínica Mais Sorriso — serviço systemd (VM03)
 # /etc/systemd/system/clinica.service
 #
 # sudo systemctl daemon-reload
@@ -9,7 +9,7 @@
 # ============================================================
 
 [Unit]
-Description=Clínica Sorriso — aplicação Node.js
+Description=Clínica Mais Sorriso — aplicação Node.js
 Documentation=https://github.com/DevMarinhou/clinica-odontologica-node
 After=network-online.target
 Wants=network-online.target
