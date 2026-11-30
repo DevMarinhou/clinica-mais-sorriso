@@ -111,11 +111,14 @@ clinica-odontologica-node/
 │  ├─ 03_portal.sql      # migração idempotente: coluna pacientes.senha
 │  └─ DER.md             # modelo entidade-relacionamento
 ├─ deploy/
-│  ├─ nginx-clinica.conf # proxy HTTPS 8443
-│  └─ clinica.service    # serviço systemd
+│  ├─ nginx-clinica.conf        # proxy HTTPS 8443 (genérico)
+│  ├─ nginx-clinica-duckdns.conf # configuração real implantada
+│  └─ clinica.service           # serviço systemd
 ├─ docs/
 │  ├─ PASSO-A-PASSO-VM.md # runbook copiável, na ordem de execução
 │  ├─ IMPLANTACAO-AWS.md  # arquitetura e decisões das 3 VMs
+│  ├─ AMBIENTE-REAL.md    # ambiente implantado (IPs, domínio, comandos)
+│  ├─ ROTEIRO-PRINTS.md   # checklist de evidências da entrega
 │  ├─ RELATORIO.md        # relatório do projeto e uso de IA
 │  └─ CHECKLIST-APRESENTACAO.md
 ├─ scripts/smoke.mjs     # teste de fumaça (59 verificações)
@@ -280,9 +283,20 @@ decisões das três VMs AWS estão em
 - VM03 Node em `10.0.1.30`, porta **3000** acessível apenas pela VM02.
 - Security Groups por referência, UFW, systemd, backup e checklist de segurança.
 
+O ambiente **efetivamente implantado** está documentado em
+[`docs/AMBIENTE-REAL.md`](docs/AMBIENTE-REAL.md) — IPs reais, domínio DuckDNS,
+certificado via `acme.sh` (DNS-01), caminhos e comandos de operação:
+
+- VM-01 MySQL `10.0.129.111` — banco `clinica_odontologica`, usuário `app_user`.
+- VM-02 Node `10.0.141.241:3000` — serviço `clinica` em `/opt/clinica-sorriso`.
+- VM-03 Nginx `10.0.4.219` (público `54.94.184.123`) — HTTPS **8443** em
+  `https://clinica-mais-sorriso.duckdns.org:8443`.
+
 Arquivos prontos:
 
-- [`deploy/nginx-clinica.conf`](deploy/nginx-clinica.conf)
+- [`deploy/nginx-clinica.conf`](deploy/nginx-clinica.conf) — modelo genérico.
+- [`deploy/nginx-clinica-duckdns.conf`](deploy/nginx-clinica-duckdns.conf) —
+  configuração real em produção.
 - [`deploy/clinica.service`](deploy/clinica.service)
 
 ## Documentação
@@ -292,6 +306,10 @@ Arquivos prontos:
   implantação, do Windows até o HTTPS na 8443.
 - [`docs/IMPLANTACAO-AWS.md`](docs/IMPLANTACAO-AWS.md) — arquitetura e
   justificativas.
+- [`docs/AMBIENTE-REAL.md`](docs/AMBIENTE-REAL.md) — ambiente implantado, com
+  IPs, domínio, certificado e rotina de operação.
+- [`docs/ROTEIRO-PRINTS.md`](docs/ROTEIRO-PRINTS.md) — checklist de capturas de
+  tela que comprovam cada requisito.
 - [`docs/CHECKLIST-APRESENTACAO.md`](docs/CHECKLIST-APRESENTACAO.md) — roteiro
   de demonstração e perguntas prováveis.
 - [`database/DER.md`](database/DER.md) — modelo de dados.

@@ -4,6 +4,12 @@ Este é o roteiro **operacional**, na ordem em que você deve executar. A explic
 conceitual está em [`IMPLANTACAO-AWS.md`](IMPLANTACAO-AWS.md); aqui o foco é
 copiar, colar e conferir.
 
+> **Ambiente já implantado:** os IPs, o domínio e o certificado reais estão em
+> [`AMBIENTE-REAL.md`](AMBIENTE-REAL.md). Na prática, a entrega usou IPs
+> diferentes dos placeholders abaixo, `acme.sh` (DNS-01) em vez de `certbot` e
+> DuckDNS em vez de domínio próprio. Use este runbook como referência de
+> sequência e o `AMBIENTE-REAL.md` como fonte dos valores.
+
 **Arquitetura da entrega:**
 
 | VM | Papel | IP privado | Porta exposta |
