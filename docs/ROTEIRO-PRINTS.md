@@ -47,7 +47,7 @@ Marque conforme for tirando.
       → `HTTP/2 200` com a linha de comando visível.
 - [ ] **15.** `curl.exe -s https://clinica-mais-sorriso.duckdns.org:8443/api/health`
       → JSON com `"status":"ok"` e `"database":"ok"`.
-- [ ] **16.** (opcional) `nmap -Pn -p 22,80,443,3000,3306,8443 54.94.184.123`
+- [ ] **16.** (opcional) `nmap -Pn -p 22,80,443,3000,3306,8443 clinica-mais-sorriso.duckdns.org`
       → somente 22 e 8443 abertos; o resto `filtered`.
 
 ## Navegador

@@ -36,7 +36,7 @@ Você precisa ter:
 - [ ] Security Groups criados (seção 1).
 - [ ] Chave SSH `.pem` no computador.
 - [ ] Domínio com acesso ao DNS (Cloudflare, Registro.br etc.).
-- [ ] Projeto em `C:\Users\Dev Marinho\clinica-odontologica-node`.
+- [ ] Projeto em `C:\Users\Dev Marinho\clinica-mais-sorriso`.
 - [ ] Terminal **PowerShell** aberto na pasta do projeto.
 
 Teste o SSH (repita para os três IPs públicos):
@@ -111,7 +111,7 @@ O IP retornado deve ser o da VM02. Faça isso **antes** do Certbot.
 
 ### 2.1 Gerar o pacote sem `node_modules` e sem `.env`
 
-No PowerShell, dentro de `C:\Users\Dev Marinho\clinica-odontologica-node`:
+No PowerShell, dentro de `C:\Users\Dev Marinho\clinica-mais-sorriso`:
 
 ```powershell
 tar -czf clinica-sorriso.tar.gz --exclude=node_modules --exclude=.env --exclude=.git .

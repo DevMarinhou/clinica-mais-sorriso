@@ -229,7 +229,7 @@ validação manual. O detalhamento está na seção 9 do relatório.
 
 ## 4. Plano B (se a AWS falhar)
 
-1. No notebook: `cd clinica-odontologica-node && npm start`.
+1. No notebook: `cd clinica-mais-sorriso && npm start`.
 2. MySQL local já contém o banco `clinica_odontologica_dev` com o seed.
 3. Acesse `http://localhost:3000` e use as mesmas contas.
 4. Para o portal, use `http://localhost:3000/portal/login` com

@@ -15,11 +15,15 @@ arquitetura.
 |---|---|---|---|---|---|
 | VM-01-BD | `vm01-mysql` | MySQL 8.x | `10.0.129.111` | — | 3306 (só VM-02) |
 | VM-02-App | `ip-10-0-141-241` | Node.js 22 + Express | `10.0.141.241` | — | 3000 (só VM-03) |
-| VM-03-Proxy | `vm03-proxy` | Nginx + TLS | `10.0.4.219` | `54.94.184.123` | **8443** (internet) |
+| VM-03-Proxy | `vm03-proxy` | Nginx + TLS | `10.0.4.219` | `<IP_PUBLICO_VM03>` | **8443** (internet) |
 
 - As três instâncias rodam **Ubuntu Server 26.04 LTS**, na mesma VPC.
 - VM-01 e VM-02 **não têm IP público**: só são alcançáveis pela rede privada.
 - O único ponto de entrada da internet é a VM-03, na porta **8443**.
+
+> O IP público da VM-03 foi omitido deste documento. Ele é o Elastic IP associado
+> à instância (visível no console EC2) e é o destino do registro A do domínio —
+> para acessar o sistema, use `https://clinica-mais-sorriso.duckdns.org:8443`.
 
 Fluxo de uma requisição:
 
@@ -38,7 +42,7 @@ Internet ──HTTPS 8443──▶ VM-03 (Nginx/TLS)
 | Item | Valor |
 |---|---|
 | Domínio | `clinica-mais-sorriso.duckdns.org` |
-| Provedor DNS | DuckDNS (registro A → `54.94.184.123`) |
+| Provedor DNS | DuckDNS (registro A → `<IP_PUBLICO_VM03>`) |
 | Emissor | Let's Encrypt (via `acme.sh`) |
 | Desafio | **DNS-01** (TXT), sem uso da porta 80 |
 | Chave | ECDSA `ec-256` |
@@ -46,7 +50,7 @@ Internet ──HTTPS 8443──▶ VM-03 (Nginx/TLS)
 | Chave privada | `/etc/ssl/clinica/privkey.pem` |
 | Renovação | automática (cron do `acme.sh`), ~30 dias antes de expirar |
 
-O DuckDNS não permite TXT no plano free do No-IP, por isso a escolha do DuckDNS:
+O plano free do No-IP não permite registro TXT, por isso a escolha do DuckDNS:
 ele expõe a API de TXT usada pelo `acme.sh` no desafio DNS-01. Um cron na VM-03
 atualiza o IP a cada 5 minutos e mantém o subdomínio ativo.
 
@@ -72,7 +76,7 @@ openssl x509 -in /etc/ssl/clinica/fullchain.pem -noout -subject -issuer -dates
 Importação usada:
 
 ```bash
-cd /tmp && git clone --depth 1 https://github.com/DevMarinhou/clinica-odontologica-node.git repo-clinica
+cd /tmp && git clone --depth 1 https://github.com/DevMarinhou/clinica-mais-sorriso.git repo-clinica
 sudo mysql < repo-clinica/database/01_schema.sql
 sudo mysql -e "GRANT SELECT, INSERT, UPDATE, DELETE ON clinica_odontologica.* TO 'app_user'@'%'; FLUSH PRIVILEGES;"
 sudo mysql < repo-clinica/database/02_seed.sql
@@ -185,7 +189,7 @@ Provas de isolamento:
 
 ```powershell
 # 22 e 8443 abertos; 80, 443, 3000 e 3306 filtrados
-nmap -Pn -p 22,80,443,3000,3306,8443 54.94.184.123
+nmap -Pn -p 22,80,443,3000,3306,8443 clinica-mais-sorriso.duckdns.org
 ```
 
 Dentro das VMs:
@@ -203,7 +207,7 @@ sudo ss -tlnp | grep 3306        # 10.0.129.111:3306
 No Windows:
 
 ```powershell
-cd "C:\Users\Dev Marinho\clinica-odontologica-node"
+cd "C:\Users\Dev Marinho\clinica-mais-sorriso"
 tar -czf app.tgz --exclude=node_modules --exclude=.env --exclude=.git .
 scp -i "C:\caminho\CHAVE.pem" app.tgz ubuntu@IP_PUBLICO_VM02:/tmp/
 ```

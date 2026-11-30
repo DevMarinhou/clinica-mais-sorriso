@@ -10,7 +10,7 @@
 
 [Unit]
 Description=Clínica Mais Sorriso — aplicação Node.js
-Documentation=https://github.com/DevMarinhou/clinica-odontologica-node
+Documentation=https://github.com/DevMarinhou/clinica-mais-sorriso
 After=network-online.target
 Wants=network-online.target
 

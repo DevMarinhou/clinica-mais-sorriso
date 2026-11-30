@@ -7,7 +7,7 @@ e **portal do paciente** integrados.
 
 > Projeto acadêmico. Os dados de demonstração são fictícios.
 >
-> Repositório: <https://github.com/DevMarinhou/clinica-odontologica-node>
+> Repositório: <https://github.com/DevMarinhou/clinica-mais-sorriso>
 
 ## Requisitos do trabalho × evidências
 
@@ -99,7 +99,7 @@ Para entrar, use o CPF e a senha em **`/portal/login`**.
 ## Estrutura do projeto
 
 ```
-clinica-odontologica-node/
+clinica-mais-sorriso/
 ├─ src/
 │  ├─ routes/            # auth, painel, pacientes, dentistas, procedimentos,
 │  │                     # consultas, usuarios, relatorios, api,
@@ -304,7 +304,7 @@ certificado via `acme.sh` (DNS-01), caminhos e comandos de operação:
 
 - VM-01 MySQL `10.0.129.111` — banco `clinica_odontologica`, usuário `app_user`.
 - VM-02 Node `10.0.141.241:3000` — serviço `clinica` em `/opt/clinica-sorriso`.
-- VM-03 Nginx `10.0.4.219` (público `54.94.184.123`) — HTTPS **8443** em
+- VM-03 Nginx `10.0.4.219` (público `<IP_PUBLICO_VM03>`) — HTTPS **8443** em
   `https://clinica-mais-sorriso.duckdns.org:8443`.
 
 Arquivos prontos:
